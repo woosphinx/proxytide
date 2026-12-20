@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars
+.production-secrets.json
+test/.state/
+test/.worker-state/
+test/.bench-state/
+test/wrangler-dev.log
+test/dev.log
+ref/
+*.zip
+*.log
