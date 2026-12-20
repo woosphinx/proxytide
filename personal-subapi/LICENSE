@@ -1,0 +1,11 @@
+Personal SubAPI — GPL-3.0-or-later notice
+
+The code in this directory is distributed under the GNU General Public License,
+version 3 or (at your option) any later version (GPL-3.0-or-later).
+
+It uses @jat/subconverter-wasm, which is built from the Rust subconverter-rs
+project. The full GPL-3.0 license text is available at:
+https://www.gnu.org/licenses/gpl-3.0.txt
+
+Upstream copyright and license notices are retained in the respective upstream
+packages and source distributions.

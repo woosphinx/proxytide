@@ -12,8 +12,7 @@
 
 1. 一个 Cloudflare 账号，能使用 Workers、Pages 和 KV。
 2. Node.js 20 或更高版本（自带 npm）。
-3. Windows PowerShell（macOS/Linux 可把 PowerShell 脚本中的逻辑改写成对应 shell 命令）。
-4. 一个 GitHub 私有仓库（本套代码就是为私有仓库准备的）。
+3. Windows PowerShell 或 macOS/Linux 终端（脚本使用 Node.js，已跨平台）。
 
 确认 Node 和 npm：
 
@@ -101,10 +100,10 @@ npx --yes wrangler kv namespace create SUBAPI_VFS
 
 ```powershell
 cd ..
-powershell -ExecutionPolicy Bypass -File .\scripts\seed-subapi-vfs.ps1 -NamespaceId <你的_SUBAPI_VFS_KV_ID>
+node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 ```
 
-脚本会把 `personal-subapi/vfs-seed.json` 写入 KV，包含：
+脚本会把 `payloads/vfs-seed.json.gz.b64` 解压并写入 KV，包含：
 
 - `subconverter-data-v1/config/ACL4SSR_Online_MultiCountry.ini`
 - `subconverter-data-v1/pref.yml`
@@ -250,7 +249,7 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
 也可以使用仓库自带脚本：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\deploy-pages.ps1 -ProjectName <项目名>
+node .\scripts\deploy-pages.mjs <项目名>
 ```
 
 成功后会输出部署 URL，例如 `https://<项目名>.pages.dev`。
@@ -353,10 +352,10 @@ npx --yes wrangler deploy --config wrangler.jsonc
 
 ### 更新 VFS 规则配置
 
-修改 `personal-subapi/vfs-seed.json` 后重新执行：
+修改种子内容并重新生成 `payloads/vfs-seed.json.gz.b64` 后重新执行：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\seed-subapi-vfs.ps1 -NamespaceId <你的_SUBAPI_VFS_KV_ID>
+node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 ```
 
 ### 修改 Web2 Hysteria2 端口跳跃范围
@@ -384,7 +383,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\seed-subapi-vfs.ps1 -Namespac
 
 ### 9.3 提示找不到配置或规则文件
 
-- 重新执行 `seed-subapi-vfs.ps1`。
+- 重新执行 `node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>`。
 - 确认 seed 时用的 KV ID 与 `personal-subapi/wrangler.jsonc` 中一致。
 - 确认 `ACL4SSR_Online_MultiCountry.ini` 在 KV 中存在（可在 Cloudflare Dashboard 的 KV 中按前缀 `subconverter-data-v1/config/` 查看）。
 

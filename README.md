@@ -32,7 +32,7 @@
 3. **部署 Personal SubAPI**
    - 创建独立 KV：`npx wrangler kv namespace create SUBAPI_VFS`。
    - 把返回的 KV ID 填到 `personal-subapi/wrangler.jsonc` 的 `kv_namespaces[0].id`，替换 `REPLACE_WITH_SUBAPI_KV_ID`。
-   - 写入默认 VFS 配置：`powershell -ExecutionPolicy Bypass -File .\scripts\seed-subapi-vfs.ps1 -NamespaceId <你的KV_ID>`。
+   - 写入默认 VFS 配置：`node .\scripts\seed-subapi-vfs.mjs <你的KV_ID>`。
    - 设置内部密钥：`cd personal-subapi; npx wrangler secret put SUBAPI_KEY`。
    - 部署：`npx wrangler deploy --config wrangler.jsonc`。
    - 记下 Worker 名称 `personal-subapi`，稍后在 Pages 绑定用。
@@ -85,19 +85,21 @@
 ├─ pages/
 │  └─ _worker.js             # 由 scripts/restore-pages-worker.mjs 生成
 ├─ payloads/
-│  └─ pages-worker.js.gz.b64 # Pages Worker 源码压缩包（保证跨环境一致）
+│  ├─ pages-worker.js.gz.b64 # Pages Worker 源码压缩包（保证跨环境一致）
+│  └─ vfs-seed.json.gz.b64   # Personal SubAPI 默认 VFS 配置种子
 ├─ personal-subapi/
 │  ├─ src/                   # 转换后端 Worker 源码
 │  ├─ wrangler.jsonc         # 需填入自己的 KV ID
-│  ├─ vfs-seed.json          # 默认 VFS 配置与规则种子
 │  ├─ package.json
 │  ├─ tsconfig.json
 │  ├─ .dev.vars.example
-│  └─ LICENSE                # GPL-3.0 上游许可证
+│  └─ LICENSE                # GPL-3.0 上游许可证声明
 └─ scripts/
    ├─ restore-pages-worker.mjs  # 还原 pages/_worker.js
-   ├─ seed-subapi-vfs.ps1    # 把 vfs-seed.json 写入 KV
-   └─ deploy-pages.ps1       # 部署单个 Pages 项目
+   ├─ seed-subapi-vfs.mjs       # 把 VFS 种子写入 KV
+   ├─ seed-subapi-vfs.ps1       # PowerShell 兼容包装
+   ├─ deploy-pages.mjs          # 部署单个 Pages 项目
+   └─ deploy-pages.ps1          # PowerShell 兼容包装
 ```
 
 ## 当前多站点参考拓扑
@@ -115,6 +117,6 @@
 ## 重要说明
 
 - 管理登录密码、`TOKEN`、`SUBAPI_KEY`、Cloudflare API Token、订阅链接和节点 UUID/密码均不写入仓库，请只放在 Cloudflare Secrets 或本地安全位置。
-- `personal-subapi` 使用的 `@jat/subconverter-wasm` 为 GPL-3.0-or-later，仓库内保留 `personal-subapi/LICENSE`。
+- `personal-subapi` 使用的 `@jat/subconverter-wasm` 为 GPL-3.0-or-later，仓库内保留 `personal-subapi/LICENSE` 声明。
 - `Web2 Hysteria2` 端口跳跃规则默认范围是 `34000-35000`；如果以后修改端口范围，改 `pages/_worker.js`（或原始 Worker 源文件）里的 `hysteria2PortHoppingForNode` 函数即可。
 - 更详细的部署命令、权限配置和常见错误处理见 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)；日常使用说明见 [`docs/USAGE.md`](docs/USAGE.md)。
