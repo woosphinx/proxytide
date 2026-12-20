@@ -24,7 +24,7 @@ import {
   readVfsFile,
   detectTargetFromUA,
 } from "./converter";
-import { refreshMediaAIConfig } from "./miniMediaAI";
+import { refreshMediaAIConfig } from "./multiCountryMediaAI";
 
 const SUB_REQ_KEYS = new Set([...FORWARDED_PARAMS, "url", "data", "singbox", "request_headers", "token"]);
 const VFS_WRITE_PATH_RE = /^(config|rules|base|snippets|custom)\/[A-Za-z0-9._\-\/]+$/;
@@ -318,7 +318,7 @@ export default {
     }
   },
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-    // Cron Trigger：每周拉取 ACL4SSR Mini 上游并重建带媒体/AI 分类的自定义配置
+    // Cron Trigger：每周拉取 ACL4SSR MultiCountry 上游并重建去国家分组、含媒体/AI 分类与手动选择 1/2 的自定义配置
     await refreshMediaAIConfig(env);
   },
 };
