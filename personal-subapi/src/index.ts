@@ -24,7 +24,7 @@ import {
   readVfsFile,
   detectTargetFromUA,
 } from "./converter";
-import { refreshFullDisneyConfig } from "./fullDisney";
+import { refreshMediaAIConfig } from "./miniMediaAI";
 
 const SUB_REQ_KEYS = new Set([...FORWARDED_PARAMS, "url", "data", "singbox", "request_headers", "token"]);
 const VFS_WRITE_PATH_RE = /^(config|rules|base|snippets|custom)\/[A-Za-z0-9._\-\/]+$/;
@@ -318,7 +318,7 @@ export default {
     }
   },
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-    // Cron Trigger：每周拉取 ACL4SSR Full 上游并重建自定义 Disney Plus 配置
-    await refreshFullDisneyConfig(env);
+    // Cron Trigger：每周拉取 ACL4SSR Mini 上游并重建带媒体/AI 分类的自定义配置
+    await refreshMediaAIConfig(env);
   },
 };
