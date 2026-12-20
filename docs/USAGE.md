@@ -77,9 +77,9 @@
 
 ---
 
-### 4.1 订阅分组（ACL4SSR Full + Disney Plus）
+### 4.1 订阅分组（ACL4SSR Mini + 油管 / 奈飞 / Disney Plus / AI 平台）
 
-当前 Clash 订阅默认使用 `config/ACL4SSR_Online_Full_Disney.ini`，包含 `📹 油管视频`、`🎥 奈飞视频`、`🎥 Disney Plus`、`🌍 国外媒体` 等独立分组；Disney+ 规则优先于 `🌍 国外媒体` 匹配。该配置由 Cloudflare Worker 每周一 04:00（北京时间）自动从 ACL4SSR Full 上游重建。
+当前 Clash 订阅默认使用 `config/ACL4SSR_Online_Mini_Media_AI.ini`：以 ACL4SSR Mini 精简配置为基座，保留 `🚀 节点选择`、`♻️ 自动选择`、`🎯 全球直连`、`🛑 全球拦截`、`🐟 漏网之鱼` 等基础分组，并单独拆出 `📹 油管视频`、`🎥 奈飞视频`、`🎥 Disney Plus`、`💬 Ai平台` 四个独立选择分组；四个分类规则优先于通用代理/媒体规则匹配，不引入 Full 配置的多国家节点分组。该配置由 Cloudflare Worker 每周一 04:00（北京时间）自动从 ACL4SSR Mini 上游重建。
 
 ## 5. Web2 Hysteria2 端口跳跃
 
