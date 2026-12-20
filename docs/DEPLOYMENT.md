@@ -109,6 +109,8 @@ node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 - `subconverter-data-v1/pref.yml`
 - `subconverter-data-v1/snippets/` 下的分组、规则集、重命名等文件
 
+`personal-subapi` 还带有每周 Cron Trigger（`0 20 * * SUN` UTC，即北京时间每周一 04:00），会自动拉取上游 `ACL4SSR_Online_Full.ini`，在「🌍 国外媒体」前注入独立的 `🎥 Disney Plus` 规则集和分组，然后写入 KV 的 `config/ACL4SSR_Online_Full_Disney.ini`。一次拉取失败不会覆盖旧配置。
+
 这些文件都不包含你的真实订阅或节点凭据。转换时引擎会按需从上游规则地址拉取远程 ruleset。
 
 ### 2.4 设置内部密钥 `SUBAPI_KEY`
@@ -142,6 +144,7 @@ npx --yes wrangler deploy --config wrangler.jsonc
 - `ALLOW_REMOTE_CONFIG`：`false`
 - `ALLOW_PUBLIC`：`false`
 - `workers_dev`：`false`（不暴露公网地址，只通过 Pages 的 Service Binding 访问）
+- `triggers.crons`：`["0 20 * * SUN"]`（Cloudflare 星期字段 1=SUN、7=SAT，不能写 0）
 
 部署命令成功后会显示版本 ID 和 `personal-subapi`。如果失败，优先检查 wrangler 登录状态和 KV ID 是否填对。
 
@@ -159,6 +162,20 @@ npx --yes wrangler dev --config wrangler.jsonc --port 8788 --ip 127.0.0.1
 ```
 
 浏览器或 curl 访问 `http://127.0.0.1:8788/health`，应返回 `{"ok":true,...}`。验证完关闭进程，删除 `.dev.vars` 或确保它已被 `.gitignore` 忽略。
+
+### 2.7 自定义配置：ACL4SSR Full + Disney Plus
+
+生产使用的自定义配置路径是 `config/ACL4SSR_Online_Full_Disney.ini`，由 Worker 的 Cron Trigger 自动维护；部署完成后无需手动每周操作。
+
+如果希望部署后立即生成（不等下一个周一 04:00），回到仓库根目录执行：
+
+```powershell
+node .\scripts\seed-full-disney.mjs <你的_SUBAPI_VFS_KV_ID>
+# 本机 Node 无法直连 GitHub 时，先手工下载 ACL4SSR_Online_Full.ini，再执行：
+# node .\scripts\seed-full-disney.mjs <你的_SUBAPI_VFS_KV_ID> --input=<本地上游 INI 路径>
+```
+
+该脚本需要 Node.js 22.18+，会自动拉取上游、注入 Disney Plus 分组和规则、写入 `config/ACL4SSR_Online_Full_Disney.ini`，并同步维护 `config/@@dir` 目录元数据与构建记录。
 
 ---
 
@@ -227,7 +244,7 @@ npx --yes wrangler pages project create my-sub-site --production-branch main
 | `TOKEN` | 自定义订阅令牌，例如 `sub` | 订阅链接里的访问令牌，不要用太简单的值 |
 | `ADMIN_PASSWORD` | 自定义管理密码 | 建议设为 Secret / Encrypted；用于浏览器首次登录管理页 |
 | `SUBAPI_KEY` | 与第 2.4 步相同的随机密钥 | 设为 Secret / Encrypted；Pages 调用 SubAPI 时鉴权用 |
-| `SUBCONFIG` | `config/ACL4SSR_Online_MultiCountry.ini` | 对应 VFS 种子中的配置 |
+| `SUBCONFIG` | `config/ACL4SSR_Online_Full_Disney.ini` | 自定义 Full + Disney Plus 分流配置；也可回退为 `config/ACL4SSR_Online_MultiCountry.ini` |
 | `SUBNAME` | 可选，订阅名称 | 例如 `MySub` |
 
 注意：
@@ -358,6 +375,14 @@ npx --yes wrangler deploy --config wrangler.jsonc
 node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 ```
 
+### 自定义配置：ACL4SSR Full + Disney Plus 自动构建
+
+- 源文件：`personal-subapi/src/fullDisneyCore.ts`（纯构建逻辑）、`personal-subapi/src/fullDisney.ts`（拉取上游并写入 VFS）、`personal-subapi/src/index.ts`（`scheduled` 处理器）。
+- 调度：`personal-subapi/wrangler.jsonc` 中 `triggers.crons = ["0 20 * * SUN"]`（UTC 周日 20:00 = 北京时间周一 04:00）。
+- 行为：从 `https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full.ini` 拉取上游，删除已有的 DisneyPlus 行避免重复，在 `🌍 国外媒体` 之前插入 `ruleset=🎥 Disney Plus,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/DisneyPlus.list`，并新增选择组 `🎥 Disney Plus`；写入 `config/ACL4SSR_Online_Full_Disney.ini` 后更新 `subapi:config:full-disney:v1` 元数据。
+- 需要同时更新五个 Pages 项目的 `SUBCONFIG` 为 `config/ACL4SSR_Online_Full_Disney.ini`，并重新部署 Pages 使变量生效。
+- 上游返回非 200、内容过短或缺少关键分组时，构建失败且不覆盖 KV 中上一次成功版本。
+
 ### 修改 Web2 Hysteria2 端口跳跃范围
 
 在 `pages/_worker.js` 中搜索 `hysteria2PortHoppingForNode`，把 `34000-35000` 改为新范围，重新部署 Pages 即可。
@@ -377,7 +402,7 @@ node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 - 先看管理页“检测订阅源”结果，确认是订阅源抓取失败，还是转换失败。
 - 检查 `SUBAPI_SERVICE` 是否绑定到 `personal-subapi`。
 - 检查 Pages 的 `SUBAPI_KEY` 与 SubAPI 的 `SUBAPI_KEY` 是否一致。
-- 检查 `SUBCONFIG` 是否填写为 `config/ACL4SSR_Online_MultiCountry.ini`。
+- 检查 `SUBCONFIG` 是否填写为 `config/ACL4SSR_Online_Full_Disney.ini`（或已确认存在的 `config/ACL4SSR_Online_MultiCountry.ini`）。
 - 检查 SubAPI KV 是否已经执行过 seed 脚本，且 `wrangler.jsonc` 中的 KV ID 正确。
 - 用 `/__diag` 查看详细错误信息，不要只看浏览器页面。
 
@@ -385,7 +410,7 @@ node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 
 - 重新执行 `node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>`。
 - 确认 seed 时用的 KV ID 与 `personal-subapi/wrangler.jsonc` 中一致。
-- 确认 `ACL4SSR_Online_MultiCountry.ini` 在 KV 中存在（可在 Cloudflare Dashboard 的 KV 中按前缀 `subconverter-data-v1/config/` 查看）。
+- 确认 `ACL4SSR_Online_MultiCountry.ini` 或 `ACL4SSR_Online_Full_Disney.ini` 在 KV 中存在（可在 Cloudflare Dashboard 的 KV 中按前缀 `subconverter-data-v1/config/` 查看；缺失时执行 `node .\scripts\seed-full-disney.mjs <你的_SUBAPI_VFS_KV_ID>`）。
 
 ### 9.4 某个机场订阅抓取不到节点
 
