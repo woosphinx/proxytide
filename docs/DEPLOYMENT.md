@@ -49,7 +49,7 @@ node .\scripts\restore-pages-worker.mjs
 node --check .\pages\_worker.js
 ```
 
-第一条命令会从 `payloads/pages-worker.js.gz.b64` 校验 SHA-256 并还原 `pages/_worker.js`。以后修改 `pages/_worker.js` 后重新部署即可；若同步回压缩包，需要重新生成 `payloads/pages-worker.js.gz.b64` 并更新 `scripts/restore-pages-worker.mjs` 中的期望 SHA-256。
+第一条命令会把 `payloads/` 下按顺序排列的 `pages-worker.js.gz.b64.partNN` 分片拼接、校验 SHA-256 并还原 `pages/_worker.js`（若没有分片则回退读取旧的 `payloads/pages-worker.js.gz.b64`）。以后修改 `pages/_worker.js` 后重新部署即可；若同步回仓库，需要重新生成对应的分片文件并更新 `scripts/restore-pages-worker.mjs` 中的期望 SHA-256。
 
 ---
 
