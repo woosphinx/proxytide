@@ -16,6 +16,7 @@
 - **多种输入格式**：自动识别 Clash YAML / JSON、Base64 订阅、明文节点、Sing-box、Xray、SIP008、Surge / Loon / Quantumult X 文本等。
 - **多格式输出**：同一订阅入口可按 User-Agent 自动判断，也可用参数强制输出 Clash / Sing-box / Base64 / Surge / Quantumult X / Loon。
 - **订阅源检测**：管理页逐个显示订阅源的识别格式、HTTP 状态、节点数和错误信息，便于排查单个失败源。
+- **订阅抓取失败自动中转（可选）**：部分机场会拒绝 Cloudflare 出口（HTTP 403 / 451 / 超时 / 返回拦截页）。可自建一个只属于自己的轻量 VPS 中转，通过 Cloudflare Tunnel 暴露，并在 Pages 项目配置 `RELAY_URL` 与 `RELAY_SECRET`；Worker 直连失败后会自动改走中转重试，节点内容实时抓取、不写入 KV。仓库提供 `vps-relay/` 程序、安装脚本与 [`docs/RELAY.md`](docs/RELAY.md) 完整说明；也列出其他可行方式与安全注意事项。
 - **默认地区筛选**：在管理页勾选要保留的国家/地区，保存到站点 KV 的 `REGIONS.txt`，未单独设置的机场跟随默认地区。
 - **按机场独立地区筛选**：按订阅域名中间段自动识别机场（例如 `sub.example.com` 识别为 `example.com`，默认别名 `example`），支持修改别名、单独勾选该机场保留的地区并一起保存到 `SOURCE_REGIONS.txt`；同一机场的多个订阅链接会合并到同一张机场卡片。
 - **节点名自动追加机场别名**：机场订阅源节点输出为 `原节点名 - 别名`，别名优先用 `SOURCE_REGIONS.txt` 中保存的别名，未保存则用自动识别的域名中间段别名；不同机场有同名节点也能在客户端区分。零散自建单节点不追加后缀；地区筛选按原始节点名判断，不会因为别名里带国家词而误分组。
@@ -106,6 +107,7 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 5. 创建 Pages 项目和独立 KV，绑定 `KV`、Service Binding `SUBAPI_SERVICE -> personal-subapi`，设置 `TOKEN`、`ADMIN_PASSWORD`、`SUBAPI_KEY`、`SUBCONFIG=config/ACL4SSR_Online_MultiCountry_Media_AI.ini`。
 6. 部署 Pages：`npx wrangler pages deploy pages --project-name <项目名> --branch main --commit-dirty=true`。
 7. 绑定自定义域名并重新部署，登录管理页添加订阅源后即可使用。
+8. 如个别订阅源在 Cloudflare 出口返回 403、451 或超时，按 [`docs/RELAY.md`](docs/RELAY.md) 部署 `vps-relay` 并配置 `RELAY_URL`、`RELAY_SECRET`，重新部署 Pages 后自动启用兜底中转。
 
 ## 当前默认配置
 
@@ -126,10 +128,12 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 ├─ docs/
 │  ├─ AI_DEPLOY.md           # 让 AI 自动部署的完整指南与复制话术
 │  ├─ DEPLOYMENT.md          # 从零部署、绑定、配置同步、排错
+│  ├─ RELAY.md               # 订阅源抓取失败时的 VPS + Cloudflare Tunnel 中转（含其他方式）
 │  └─ USAGE.md               # 管理页、分组、客户端导入说明
 ├─ pages/_worker.js          # 由 scripts/restore-pages-worker.mjs 还原
 ├─ payloads/                 # Pages Worker / VFS 种子压缩包
 ├─ personal-subapi/          # 自托管转换后端 Worker 源码
+├─ vps-relay/                # 可选中转程序、安装脚本与环境变量示例
 └─ scripts/
    ├─ restore-pages-worker.mjs
    ├─ seed-subapi-vfs.mjs
@@ -149,4 +153,5 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 - `personal-subapi` 使用的 `@jat/subconverter-wasm` 为 GPL-3.0-or-later，仓库内保留 `personal-subapi/LICENSE`。
 - 每周自动构建失败不会覆盖 KV 中上一次成功的配置；页面地区筛选和机场别名保存在站点 KV，与转换后端 KV 分离。
 - 页面地区选择优先使用 KV 中 `SOURCE_REGIONS.txt` 保存的机场独立别名与地区；未单独保存的机场跟随 `REGIONS.txt` 的默认地区。管理页节点统计仍按原始节点名计算。
-- 更多内容见 [`docs/AI_DEPLOY.md`](docs/AI_DEPLOY.md)、[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)、[`docs/USAGE.md`](docs/USAGE.md)。
+- 订阅抓取中转是可选项，不配置 `RELAY_URL`/`RELAY_SECRET` 时 Worker 完全按直连工作；配置后每次抓取仍是实时请求，不缓存节点内容到 KV。
+- 更多内容见 [`docs/AI_DEPLOY.md`](docs/AI_DEPLOY.md)、[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)、[`docs/RELAY.md`](docs/RELAY.md)、[`docs/USAGE.md`](docs/USAGE.md)。
