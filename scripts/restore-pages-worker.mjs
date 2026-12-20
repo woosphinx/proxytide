@@ -1,15 +1,22 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const payloadPath = path.join(root, 'payloads', 'pages-worker.js.gz.b64');
+const payloadDir = path.join(root, 'payloads');
+const payloadPath = path.join(payloadDir, 'pages-worker.js.gz.b64');
 const outPath = path.join(root, 'pages', '_worker.js');
-const expectedSha256 = '51b94710ddbd0575e628818d6c140f0378f750549c42de50f5a804220c7c5b6e';
+const expectedSha256 = '0bf11928e2c021bf7c97f6133b2f4d63635283fedc5e59eadebd50cbdd0d27c4';
 
-const b64 = readFileSync(payloadPath, 'utf8').replace(/\s+/g, '');
+const parts = readdirSync(payloadDir)
+  .filter((name) => /^pages-worker\.js\.gz\.b64\.part\d+$/.test(name))
+  .sort();
+const rawB64 = parts.length
+  ? parts.map((name) => readFileSync(path.join(payloadDir, name), 'utf8')).join('')
+  : readFileSync(payloadPath, 'utf8');
+const b64 = rawB64.replace(/\s+/g, '');
 const bytes = gunzipSync(Buffer.from(b64, 'base64'));
 const hash = createHash('sha256').update(bytes).digest('hex');
 
