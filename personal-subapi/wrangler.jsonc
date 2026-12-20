@@ -18,6 +18,10 @@
     "ALLOW_REMOTE_CONFIG": "false",
     "ALLOW_PUBLIC": "false"
   },
+  "triggers": {
+    // 每周一 04:00（北京时间）= 每周日 20:00 UTC（Cloudflare 的星期字段为 1=SUN ... 7=SAT）
+    "crons": ["0 20 * * SUN"]
+  },
   "workers_dev": false,
   "preview_urls": false,
   "observability": {
