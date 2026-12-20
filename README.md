@@ -33,7 +33,7 @@
    - 创建独立 KV：`npx wrangler kv namespace create SUBAPI_VFS`。
    - 把返回的 KV ID 填到 `personal-subapi/wrangler.jsonc` 的 `kv_namespaces[0].id`，替换 `REPLACE_WITH_SUBAPI_KV_ID`。
    - 写入默认 VFS 配置：`node .\scripts\seed-subapi-vfs.mjs <你的KV_ID>`。
-   - 自定义配置 `config/ACL4SSR_Online_Full_Disney.ini` 会在 Worker 部署后由 Cron 每周自动拉取 ACL4SSR Full 上游并重建；如需立即生成，见部署文档第 2.7 节。
+   - 自定义配置 `config/ACL4SSR_Online_Mini_Media_AI.ini` 会在 Worker 部署后由 Cron 每周自动拉取 ACL4SSR Mini 上游并重建；首次部署建议部署 Worker 后立即执行 `node .\scripts\seed-mini-media-ai.mjs <你的KV_ID>` 生成一次（详见部署文档第 2.7 节）。
    - 设置内部密钥：`cd personal-subapi; npx wrangler secret put SUBAPI_KEY`。
    - 部署：`npx wrangler deploy --config wrangler.jsonc`。
    - 记下 Worker 名称 `personal-subapi`，稍后在 Pages 绑定用。
@@ -51,7 +51,7 @@
      - `TOKEN`：订阅访问令牌，例如 `sub`
      - `ADMIN_PASSWORD`：管理页登录密码（加密保存）
      - `SUBAPI_KEY`：与 SubAPI Worker 的 `SUBAPI_KEY` 相同（加密保存）
-     - `SUBCONFIG`：`config/ACL4SSR_Online_Full_Disney.ini`（带油管/奈飞/Disney Plus 独立分组的 Full 配置）
+     - `SUBCONFIG`：`config/ACL4SSR_Online_Mini_Media_AI.ini`（Mini 精简基座 + 油管 / 奈飞 / Disney Plus / Ai平台 四个独立分类）
      - 不要配置旧的 `SUBAPI` 变量（只有显式设置 `SUBAPI_FALLBACK=true` 才会回退外部后端）
 6. **部署 Pages Worker**
    ```powershell
@@ -98,7 +98,7 @@
 └─ scripts/
    ├─ restore-pages-worker.mjs  # 还原 pages/_worker.js
    ├─ seed-subapi-vfs.mjs       # 把 VFS 种子写入 KV
-   ├─ seed-full-disney.mjs      # 手动生成并写入 Full + Disney Plus 配置
+   ├─ seed-mini-media-ai.mjs    # 手动生成并写入 Mini + 四个分类配置
    └─ deploy-pages.mjs          # 部署单个 Pages 项目
 ```
 
@@ -119,5 +119,5 @@
 - 管理登录密码、`TOKEN`、`SUBAPI_KEY`、Cloudflare API Token、订阅链接和节点 UUID/密码均不写入仓库，请只放在 Cloudflare Secrets 或本地安全位置。
 - `personal-subapi` 使用的 `@jat/subconverter-wasm` 为 GPL-3.0-or-later，仓库内保留 `personal-subapi/LICENSE`。
 - `Web2 Hysteria2` 端口跳跃规则默认范围是 `34000-35000`；如果以后修改端口范围，改 `pages/_worker.js`（或原始 Worker 源文件）里的 `hysteria2PortHoppingForNode` 函数即可。
-- `personal-subapi` 含每周 Cron Trigger（北京时间每周一 04:00），自动拉取 `ACL4SSR_Online_Full.ini` 并在「🌍 国外媒体」前注入 `🎥 Disney Plus` 规则与分组，然后写回 KV 的 `config/ACL4SSR_Online_Full_Disney.ini`；上游失败时保留上一次成功版本。
+- `personal-subapi` 含每周 Cron Trigger（北京时间每周一 04:00），自动拉取 `ACL4SSR_Online_Mini.ini`，保留 Mini 的精简结构，仅在 `ProxyMedia` 前插入 `📹 油管视频`、`🎥 奈飞视频`、`🎥 Disney Plus`、`💬 Ai平台`（含 AI.list + OpenAi.list）五条规则并新增四个选择分组，然后写回 KV 的 `config/ACL4SSR_Online_Mini_Media_AI.ini`；不引入 Full 的多国家分组，上游失败时保留上一次成功版本。
 - 更详细的部署命令、权限配置和常见错误处理见 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)；日常使用说明见 [`docs/USAGE.md`](docs/USAGE.md)。
