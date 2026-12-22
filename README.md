@@ -155,6 +155,13 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 - 感谢 `@jat/subconverter-wasm` 提供的 Cloudflare Workers WASM 订阅转换实现，以及 [tindy2013/subconverter](https://github.com/tindy2013/subconverter) 等上游开源项目。
 - 感谢所有为本项目所依赖的开源项目作出贡献的开发者。
 
+## 部署来源与安全注意
+
+- **不要绑定公开上游仓库自动部署**：Pages 项目若关联 `woosphinx/CF-Workers-SUB` 等公开仓库，其根目录 `_worker.js` 仍是旧版，Git 推送/自动构建会覆盖生产上的样式 C 管理页与 VPS 中转逻辑。只从本私有仓库的 `payloads/`（`scripts/restore-pages-worker.mjs` 会校验 SHA-256）或本地 `pages/` 目录部署；并关闭公开仓库的自动部署。
+- **订阅令牌独立**：每个站点应使用各自独立的随机 `TOKEN`；多个站点共用短明文令牌会让一处泄露影响全部站点。修改 `TOKEN` 会使旧订阅链接失效，需同步更新客户端。
+- **Worker 请求隔离与格式优先级**：订阅主数据、链接列表与中转配置都是请求级局部变量，并发请求不会互相串数据；显式 `&clash`、`&b64`、`&sb`、`&surge`、`&quanx`、`&loon` 优先于 User-Agent 判断，`PASSWALL_MODE=true` 仍在最后强制 Base64。
+- **诊断完整性**：`/__diag` 会实际调用一次内部 SubAPI 转换并返回 `subapi:{ok,status,error}`；同时携带 `RELAY_URL`/`RELAY_SECRET` 走与真实订阅相同的直连→VPS 中转流程。订阅源全部失败时保留来源错误原因，不被地区筛选提示掩盖。
+
 ## 重要说明
 
 - 管理登录密码、`TOKEN`、`SUBAPI_KEY`、Cloudflare API Token、订阅链接和节点凭据均不写入仓库，请只放在 Cloudflare Secrets 或本地安全位置。
