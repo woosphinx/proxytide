@@ -68,7 +68,7 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 请根据 GitHub 项目 `https://github.com/woosphinx/cf-sub-stack` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
 - 多节点、多订阅汇聚的 Cloudflare Pages 订阅站点（独立 KV、管理密码保护、自定义域名）；
 - 自托管 Personal SubAPI 订阅转换工具（通过 Service Binding 内部调用，不暴露公网）；
-- 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus 和 AI 平台四个独立分类，使用三个带不同彩色图标的手动选择组，并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
+- 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus、AI 平台和 GitHub 五个独立分类，使用三个带不同彩色图标的手动选择组（其中 `🟩 手动选择 3` 仅作纯节点选择器，原节点选择规则改投漏网之鱼），并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
 
 要求：
 1. 所有 Cloudflare 资源创建、KV 初始化、KV 绑定、Service Binding、环境变量/Secrets 配置、部署、Cron 配置、自定义域名绑定和线上验证都由你直接操作完成，不要只给我教程。
@@ -102,7 +102,7 @@ chmod 600 ~/.config/cloudflare/api-token.txt
    - 登录后 `/__diag` 显示 Service Binding 已绑定、SubAPI 可达、密钥匹配、配置文件名正确。
    - `https://<YOUR_PAGES_DOMAIN>/sub?token=<TOKEN>&clash` 返回 200 且包含 `proxies:` 与 `proxy-groups:`；用 Mihomo / Clash 校验 YAML 语法。
    - `https://<YOUR_PAGES_DOMAIN>/sub?token=<TOKEN>&b64` 返回可解码的 Base64 节点列表。
-   - Clash YAML 有 16 个固定分组、三个彩色手动选择组、油管 / 奈飞 / Disney Plus / AI 平台独立分类，不含国家分组。
+   - Clash YAML 有 17 个固定分组、三个彩色手动选择组（`🟩 手动选择 3` 仅作纯节点选择器）、油管 / 奈飞 / Disney Plus / AI 平台 / GitHub 独立分类，不含国家分组。
    - `/__regions` 能返回全局和机场卡片；保存机场别名后，该机场节点名以 ` - 别名` 结尾，自建节点不带后缀。
    - Cloudflare KV 中存在 `config/ACL4SSR_Online_MultiCountry_Media_AI.ini`，Worker Triggers 中存在 Cron `0 20 * * SUN`。
 
@@ -120,3 +120,6 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 - 不要在聊天中发送 Cloudflare API Token；只告诉 AI 本地文件路径。
 - 仓库里不提交任何真实 Token、密码、订阅地址或节点凭据。
 - 部署完成后可以按需轮换 `ADMIN_PASSWORD`、`TOKEN` 和 `SUBAPI_KEY`，更新后重新部署 Pages 使环境变量生效。
+## 7. 可选：订阅抓取失败时的 VPS 中转
+
+如果部署后发现某个机场订阅在本地 Clash Verge / v2rayN 正常，但 Pages 抓取返回 `HTTP 403`、`451` 或超时，说明该机场拒绝了 Cloudflare 出口。可以按 [`RELAY.md`](RELAY.md) 在用户自己的 VPS（或家里常设设备）部署 `vps-relay`，通过 Cloudflare Tunnel 暴露成独立子域名，再给 Pages 项目配置 `RELAY_URL` 和 `RELAY_SECRET` 并重新部署。不要使用公共反代、公共订阅转换站或在线抓取服务，也不要把真实订阅链接、密钥写入仓库或回复。

@@ -125,15 +125,16 @@ node .\scripts\seed-multicountry-media-ai.mjs <你的_SUBAPI_VFS_KV_ID>
 # node .\scripts\seed-multicountry-media-ai.mjs <你的_SUBAPI_VFS_KV_ID> --input=<本地上游 INI 路径>
 ```
 
-该脚本会拉取上游 `ACL4SSR_Online_MultiCountry.ini`，删除全部国家分组、旧自动选择分组与旧手动切换分组，按固定 16 组重建，写入 `config/ACL4SSR_Online_MultiCountry_Media_AI.ini` 并维护 `config/@@dir` 元数据。
+该脚本会拉取上游 `ACL4SSR_Online_MultiCountry.ini`，删除全部国家分组、旧自动选择分组与旧手动切换分组，按固定 17 组重建，写入 `config/ACL4SSR_Online_MultiCountry_Media_AI.ini` 并维护 `config/@@dir` 元数据。
 
 配置规则：
 
 - 基座：`ACL4SSR_Online_MultiCountry.ini`，删除所有按国家/地区划分的分组。
-- 固定 16 个分组：`🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3`、`📹 油管视频`、`🎥 奈飞视频`、`🎥 Disney Plus`、`💬 Ai平台`、`🌍 国外媒体`、`📲 电报信息`、`Ⓜ️ 微软服务`、`🍎 苹果服务`、`📢 谷歌FCM`、`🎯 全球直连`、`🛑 全球拦截`、`🍃 应用净化`、`🐟 漏网之鱼`。
+- 固定 17 个分组：`🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3`、`📹 油管视频`、`🎥 奈飞视频`、`🎥 Disney Plus`、`💬 Ai平台`、`🐙 GitHub`、`🌍 国外媒体`、`📲 电报信息`、`Ⓜ️ 微软服务`、`🍎 苹果服务`、`📢 谷歌FCM`、`🎯 全球直连`、`🛑 全球拦截`、`🍃 应用净化`、`🐟 漏网之鱼`。
 - `🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3` 均为 `select .*`，包含全部节点，彩色图标用于区分。
+- `🟩 手动选择 3` 只作为纯节点选择器，不承载任何分流规则；上游原指向 `🚀 节点选择` 的 `ProxyLite.list` 规则改为指向 `🐟 漏网之鱼`。
 - 每个规则分类分组都包含这三个手动选择组。
-- 油管 / 奈飞 / Disney Plus / Ai平台（AI.list + OpenAi.list）四类独立规则优先于 `ProxyMedia`。
+- 油管 / 奈飞 / Disney Plus / Ai平台（AI.list + OpenAi.list）/ GitHub（Github.list）规则优先于 `ProxyMedia`。
 - 上游失败或内容缺少关键分组时保留上一次成功版本。
 
 ---
@@ -224,7 +225,7 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
    - `https://<域名>/sub?token=<TOKEN>&clash` 返回 200，包含 `proxies:` 与 `proxy-groups:`，不是 HTML 错误页。
    - `https://<域名>/sub?token=<TOKEN>&b64` 返回 Base64，解码后是节点分享链接。
    - `https://<域名>/sub?token=<TOKEN>&sb` 返回 Sing-box JSON。
-4. **Clash 配置检查**：16 个固定分组存在；三个彩色手动选择组为 `select .*` 且包含全部节点；不含国家分组；每个规则分类分组都包含三个手动选择组。可用 Clash Verge / Mihomo 校验 YAML。
+4. **Clash 配置检查**：17 个固定分组存在；三个彩色手动选择组为 `select .*` 且包含全部节点，其中 `🟩 手动选择 3` 不承载任何分流规则；原 `ProxyLite.list` 指向 `🐟 漏网之鱼`；包含 `🐙 GitHub` 独立规则；不含国家分组；每个规则分类分组都包含三个手动选择组。可用 Clash Verge / Mihomo 校验 YAML。
 5. **地区与别名**：
    - 只勾选美国保存后，未单独设置的来源只保留美国节点。
    - 给某机场单独选择香港并填写别名，保存后刷新订阅：该机场仅保留香港节点，节点名以 ` - 别名` 结尾，自建节点不带后缀；`/__regions` 显示自定义设置。
@@ -264,7 +265,7 @@ node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 
 - 源文件：`personal-subapi/src/multiCountryMediaAICore.ts`（纯构建逻辑）、`personal-subapi/src/multiCountryMediaAI.ts`（拉取上游并写入 VFS）、`personal-subapi/src/index.ts`（`scheduled` 处理器）。
 - 调度：`wrangler.jsonc` 中 `triggers.crons = ["0 20 * * SUN"]`（UTC 周日 20:00 = 北京时间周一 04:00）。
-- 行为：从 `https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_MultiCountry.ini` 拉取上游，删除国家分组、旧自动选择/手动切换和受管规则，插入四个独立分类，重建固定 16 组，写入 `config/ACL4SSR_Online_MultiCountry_Media_AI.ini`。
+- 行为：从 `https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_MultiCountry.ini` 拉取上游，删除国家分组、旧自动选择/手动切换和受管规则，插入五个独立分类（含 GitHub），原指向 `🚀 节点选择` 的规则改投 `🐟 漏网之鱼`，重建固定 17 组，写入 `config/ACL4SSR_Online_MultiCountry_Media_AI.ini`。
 - 上游失败不覆盖上一次成功版本；所有使用该配置的 Pages 项目都要把 `SUBCONFIG` 指向它并重新部署。
 
 ---
@@ -297,7 +298,8 @@ node .\scripts\seed-subapi-vfs.mjs <你的_SUBAPI_VFS_KV_ID>
 
 - 该订阅可能限制了 User-Agent、来源 IP 或格式不受支持。
 - 先在管理页单独“检测订阅源”，再尝试用 v2rayN 导入后导出单节点分享链接作为替代来源。
-- 如需自动抓取，可在 `_worker.js` 中针对该域名增加 UA 或解析兼容逻辑并重新部署。
+- 若同一个链接在本地 Clash Verge / v2rayN 正常、但 Pages 抓取返回 `HTTP 403` / `451` / 超时，通常是机场拦截了 Cloudflare 出口 IP/ASN。按 [`RELAY.md`](RELAY.md) 部署自己的 `vps-relay` 并用 Cloudflare Tunnel 暴露，再给 Pages 设置 `RELAY_URL`、`RELAY_SECRET` 并重新部署，Worker 会在直连失败后自动走中转。
+- 如需针对某个源做特殊 UA 或解析兼容，也可在还原后的 `pages/_worker.js` 中增加逻辑并重新生成 `payloads/` 分片后部署。
 
 ### 9.5 `wrangler` 提示登录失败或无权限
 
