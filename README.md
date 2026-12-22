@@ -21,7 +21,7 @@
 - **按机场独立地区筛选**：按订阅域名中间段自动识别机场（例如 `sub.example.com` 识别为 `example.com`，默认别名 `example`），支持修改别名、单独勾选该机场保留的地区并一起保存到 `SOURCE_REGIONS.txt`；同一机场的多个订阅链接会合并到同一张机场卡片。
 - **节点名自动追加机场别名**：机场订阅源节点输出为 `原节点名 - 别名`，别名优先用 `SOURCE_REGIONS.txt` 中保存的别名，未保存则用自动识别的域名中间段别名；不同机场有同名节点也能在客户端区分。零散自建单节点不追加后缀；地区筛选按原始节点名判断，不会因为别名里带国家词而误分组。
 - **PassWall 专用模式**：站点设置 `PASSWALL_MODE=true` 后，忽略 Clash/Mihomo User-Agent 与 `?clash`、`?sb` 等参数，强制输出 PassWall 可用的通用 Base64 节点订阅。
-- **每周自动重建 YAML/INI 配置**：Cloudflare Cron `0 20 * * SUN`（UTC，北京时间每周一 04:00）自动拉取 `ACL4SSR_Online_MultiCountry.ini`，删除全部国家分组，保留油管 / Netflix / Disney Plus / AI 平台四个独立分类，重建 16 个固定分组；上游失败时保留上一次成功版本，不需要本地电脑开机。
+- **每周自动重建 YAML/INI 配置**：Cloudflare Cron `0 20 * * SUN`（UTC，北京时间每周一 04:00）自动拉取 `ACL4SSR_Online_MultiCountry.ini`，删除全部国家分组，保留油管 / Netflix / Disney Plus / AI 平台 / GitHub 五个独立分类，重建 17 个固定分组；`🟩 手动选择 3` 仅作纯节点选择器，原指向 `🚀 节点选择` 的分流规则改投 `🐟 漏网之鱼`；上游失败时保留上一次成功版本，不需要本地电脑开机。
 - **独立 KV 更容易隔离**：每个 Pages 站点建议使用独立 KV，管理数据互不影响；多站点可共用同一个 `personal-subapi` 转换后端。
 - **自建节点规则**：名称以 `Web 1`、`Web 2` 开头的自建节点自动归为美国，方便地区筛选。
 
@@ -77,7 +77,7 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 请根据 GitHub 项目 `https://github.com/woosphinx/cf-sub-stack` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
 - 多节点、多订阅汇聚的 Cloudflare Pages 订阅站点（独立 KV、管理密码保护、自定义域名）；
 - 自托管 Personal SubAPI 订阅转换工具（通过 Service Binding 内部调用，不暴露公网）；
-- 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus 和 AI 平台四个独立分类，使用三个带不同彩色图标的手动选择组，并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
+- 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus、AI 平台和 GitHub 五个独立分类，使用三个带不同彩色图标的手动选择组（其中 `🟩 手动选择 3` 仅作纯节点选择器，原节点选择规则改投漏网之鱼），并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
 
 要求：
 1. 所有 Cloudflare 资源创建、KV 初始化、KV 绑定、Service Binding、环境变量/Secrets 配置、部署、Cron 配置、自定义域名绑定和线上验证都由你直接操作完成，不要只给我教程。
@@ -92,7 +92,7 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 - 打开 Pages 管理地址能看到密码登录页，输入 `ADMIN_PASSWORD` 后能进入管理页。
 - 管理页“检测”/`/__diag` 显示 `SUBAPI_SERVICE` 已绑定、`SUBCONFIG=config/ACL4SSR_Online_MultiCountry_Media_AI.ini`、`SUBAPI_KEY` 匹配。
 - 拉取 `/sub?token=<TOKEN>&clash` 返回 HTTP 200 和包含 `proxies:`、`proxy-groups:` 的 YAML；`&b64` 返回 Base64 节点列表。
-- Clash YAML 含 16 个固定分组：`🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3`、油管、奈飞、Disney Plus、AI 平台等，不含国家分组。
+- Clash YAML 含 17 个固定分组：`🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3`、油管、奈飞、Disney Plus、AI 平台、GitHub 等，不含国家分组。
 - 在 `/__regions` 修改某个机场的别名和地区并保存，重新拉取订阅后该机场节点名以 ` - 别名` 结尾，自建节点不带后缀。
 - Cloudflare Dashboard → Workers & Pages → `personal-subapi` → Triggers 中存在 Cron `0 20 * * SUN`，KV 中存在 `config/ACL4SSR_Online_MultiCountry_Media_AI.ini`。
 
@@ -114,10 +114,11 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 `config/ACL4SSR_Online_MultiCountry_Media_AI.ini` 以 `ACL4SSR_Online_MultiCountry.ini` 为基座：
 
 - 删除全部按国家/地区划分的分组（香港、日本、美国、狮城等）。
-- 固定 16 个分组：`🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3`、`📹 油管视频`、`🎥 奈飞视频`、`🎥 Disney Plus`、`💬 Ai平台`、`🌍 国外媒体`、`📲 电报信息`、`Ⓜ️ 微软服务`、`🍎 苹果服务`、`📢 谷歌FCM`、`🎯 全球直连`、`🛑 全球拦截`、`🍃 应用净化`、`🐟 漏网之鱼`。
+- 固定 17 个分组：`🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3`、`📹 油管视频`、`🎥 奈飞视频`、`🎥 Disney Plus`、`💬 Ai平台`、`🐙 GitHub`、`🌍 国外媒体`、`📲 电报信息`、`Ⓜ️ 微软服务`、`🍎 苹果服务`、`📢 谷歌FCM`、`🎯 全球直连`、`🛑 全球拦截`、`🍃 应用净化`、`🐟 漏网之鱼`。
 - `🟥 手动选择 1`、`🟦 手动选择 2`、`🟩 手动选择 3` 均为 `select .*`，包含全部节点，三个图标颜色不同便于区分。
+- `🟩 手动选择 3` 只作为纯节点选择器，不承载任何分流规则；上游原指向 `🚀 节点选择` 的 `ProxyLite.list` 规则改为指向 `🐟 漏网之鱼`。
 - 每个规则分类分组都包含这三个手动选择组，可逐项手动指定节点。
-- 油管 / 奈飞 / Disney Plus / AI 平台（AI.list + OpenAi.list）四类规则优先于通用 `ProxyMedia` 规则匹配。
+- 油管 / 奈飞 / Disney Plus / AI 平台（AI.list + OpenAi.list）/ GitHub 五类规则优先于通用 `ProxyMedia` 规则匹配。
 - Cloudflare Worker Cron `0 20 * * SUN`（UTC，北京时间每周一 04:00）自动拉取上游并重建配置；上游失败时保留上一次成功版本。
 
 ## 目录结构
@@ -153,5 +154,4 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 - `personal-subapi` 使用的 `@jat/subconverter-wasm` 为 GPL-3.0-or-later，仓库内保留 `personal-subapi/LICENSE`。
 - 每周自动构建失败不会覆盖 KV 中上一次成功的配置；页面地区筛选和机场别名保存在站点 KV，与转换后端 KV 分离。
 - 页面地区选择优先使用 KV 中 `SOURCE_REGIONS.txt` 保存的机场独立别名与地区；未单独保存的机场跟随 `REGIONS.txt` 的默认地区。管理页节点统计仍按原始节点名计算。
-- 订阅抓取中转是可选项，不配置 `RELAY_URL`/`RELAY_SECRET` 时 Worker 完全按直连工作；配置后每次抓取仍是实时请求，不缓存节点内容到 KV。
-- 更多内容见 [`docs/AI_DEPLOY.md`](docs/AI_DEPLOY.md)、[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)、[`docs/RELAY.md`](docs/RELAY.md)、[`docs/USAGE.md`](docs/USAGE.md)。
+- 更多内容见 [`docs/AI_DEPLOY.md`](docs/AI_DEPLOY.md)、[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)、[`docs/USAGE.md`](docs/USAGE.md)。
