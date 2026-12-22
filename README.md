@@ -148,6 +148,13 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 
 如需 PassWall 专用站点，把该项目环境变量 `PASSWALL_MODE` 设为 `true`，它无论收到什么 UA 或参数都只返回通用 Base64 节点订阅。
 
+## 致谢
+
+- **特别致谢 [cmliu/CF-Workers-SUB](https://github.com/cmliu/CF-Workers-SUB)**：本项目的订阅汇聚、管理页与订阅转换流程借鉴了该项目的实现思路，并基于它提供的转换基础继续演进，特此感谢。
+- 感谢 [ACL4SSR/ACL4SSR](https://github.com/ACL4SSR/ACL4SSR) 提供的规则集与配置基座。
+- 感谢 `@jat/subconverter-wasm` 提供的 Cloudflare Workers WASM 订阅转换实现，以及 [tindy2013/subconverter](https://github.com/tindy2013/subconverter) 等上游开源项目。
+- 感谢所有为本项目所依赖的开源项目作出贡献的开发者。
+
 ## 重要说明
 
 - 管理登录密码、`TOKEN`、`SUBAPI_KEY`、Cloudflare API Token、订阅链接和节点凭据均不写入仓库，请只放在 Cloudflare Secrets 或本地安全位置。
