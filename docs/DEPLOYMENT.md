@@ -168,7 +168,7 @@ npx --yes wrangler pages project create <项目名> --production-branch main
 1. **Bindings → KV namespace**：变量名 `KV`，选择 3.1 创建的站点 KV。
 2. **Bindings → Service binding**：变量名 `SUBAPI_SERVICE`，服务选择 `personal-subapi`，环境 `production`。
 3. **Variables and Secrets**（Production，必要时同步 Preview）：
-   - `TOKEN`：订阅访问令牌，例如 `sub`
+   - `TOKEN`：订阅访问令牌；每个站点应使用各自独立的随机令牌，不要使用 `sub` 之类的短明文或在多个站点复用
    - `ADMIN_PASSWORD`：管理页登录密码（Secret）
    - `SUBAPI_KEY`：与 `personal-subapi` 的 `SUBAPI_KEY` 相同的 Secret
    - `SUBCONFIG`：`config/ACL4SSR_Online_MultiCountry_Media_AI.ini`
@@ -186,6 +186,8 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
 ```
 
 如果绑定或环境变量刚更新过，重新执行一次部署使其生效。
+
+> **部署来源注意**：不要把 Pages 项目的 Git 自动部署指向公开上游仓库（例如 `woosphinx/CF-Workers-SUB`），其根目录 `_worker.js` 是旧版，推送或自动构建会覆盖生产上的样式 C 管理页与 VPS 中转代码。请只用本私有仓库 `payloads/`（经 `scripts/restore-pages-worker.mjs` 还原并校验 SHA-256）或本地 `pages/` 目录通过 `wrangler pages deploy` 部署；如 Pages 项目仍残留指向公开仓库的 Git 关联，应在项目 Settings → Builds & deployments 关闭自动部署，必要时解绑 Git 仓库。
 
 在 Pages 项目 → Custom domains 添加你的域名（如 `sub.example.com`），按提示完成 DNS 记录。域名已接入 Cloudflare 同账号时通常会自动创建记录；否则在 DNS 中添加 Pages 提示的 CNAME，等待 HTTPS 证书签发。
 
@@ -219,12 +221,14 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
 
 ## 7. 上线验证清单
 
-1. **SubAPI 可用性**：登录管理页打开 `/__diag`，应显示 `SUBAPI_SERVICE` 已绑定、SubAPI 可达、`SUBAPI_KEY` 匹配、`SUBCONFIG` 正确。
-2. **订阅源抓取**：管理页“检测订阅源”全部预期来源返回节点数。
+1. **SubAPI 可用性**：登录管理页打开 `/__diag`，应显示 `SUBAPI_SERVICE` 已绑定、`SUBAPI_KEY` 匹配、`SUBCONFIG` 正确，且 `subapi.ok=true`（Worker 会实际调用一次内部转换验证）；管理页“检测”中应出现“内部 SubAPI 转换正常”。
+2. **订阅源抓取**：管理页“检测订阅源”全部预期来源返回节点数；配置了 `RELAY_URL`/`RELAY_SECRET` 的站点在 `/__diag` 中应显示 `relayConfigured=true`，被 Cloudflare 出口拒绝的来源应显示 `via: "relay"` 且节点正常。来源全部 403/失败时，订阅接口会同时保留订阅源错误原因，不会只误报“所选地区没有可用节点”。
 3. **转换输出**：
    - `https://<域名>/sub?token=<TOKEN>&clash` 返回 200，包含 `proxies:` 与 `proxy-groups:`，不是 HTML 错误页。
    - `https://<域名>/sub?token=<TOKEN>&b64` 返回 Base64，解码后是节点分享链接。
    - `https://<域名>/sub?token=<TOKEN>&sb` 返回 Sing-box JSON。
+   - 显式格式参数优先于 User-Agent：浏览器 UA 加 `&clash` 返回 Clash YAML，Clash UA 加 `&b64` 返回 Base64；`PASSWALL_MODE=true` 的站点仍始终强制 Base64。
+   - 字符串 `LINKSUB` 中的额外订阅源无论站点是否绑定 KV 都会生效；`LINK`（KV 未配置或为空时）作为兼容回退保留。
 4. **Clash 配置检查**：17 个固定分组存在；三个彩色手动选择组为 `select .*` 且包含全部节点，其中 `🟩 手动选择 3` 不承载任何分流规则；原 `ProxyLite.list` 指向 `🐟 漏网之鱼`；包含 `🐙 GitHub` 独立规则；不含国家分组；每个规则分类分组都包含三个手动选择组。可用 Clash Verge / Mihomo 校验 YAML。
 5. **地区与别名**：
    - 只勾选美国保存后，未单独设置的来源只保留美国节点。
