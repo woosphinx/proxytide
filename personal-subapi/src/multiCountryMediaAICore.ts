@@ -1,10 +1,11 @@
-// ACL4SSR Online MultiCountry + 油管 / Netflix / Disney Plus / AI 平台 自定义配置构建
+// ACL4SSR Online MultiCountry + 油管 / Netflix / Disney Plus / AI 平台 / GitHub 自定义配置构建
 // 基座：ACL4SSR_Online_MultiCountry.ini
 // 调整：
 // 1. 移除按国家/地区划分的节点分组（香港、日本、新加坡/狮城、美国等）；
 // 2. 「🚀 手动切换」改为「🟥 手动选择 1」，「♻️ 自动选择」改为「🟦 手动选择 2」，「🚀 节点选择」改为「🟩 手动选择 3」（均为手动 select，列出全部节点）；
-// 3. 在 ProxyMedia 规则之前并入油管 / 奈飞 / Disney Plus / AI 平台（AI + OpenAi）五条规则；
-// 4. 每个按规则分类的分组都包含「🟥 手动选择 1」「🟦 手动选择 2」「🟩 手动选择 3」。
+// 3. 原指向「🚀 节点选择」的分流规则全部改投「🐟 漏网之鱼」，「🟩 手动选择 3」只作为单纯的节点选择器；
+// 4. 在 ProxyMedia 规则之前并入油管 / 奈飞 / Disney Plus / AI 平台（AI + OpenAi）/ GitHub 规则；
+// 5. 每个按规则分类的分组都包含「🟥 手动选择 1」「🟦 手动选择 2」「🟩 手动选择 3」。
 
 export const MEDIA_AI_CONFIG_KEY = "config/ACL4SSR_Online_MultiCountry_Media_AI.ini";
 export const MEDIA_AI_CONFIG_PATH = "/" + MEDIA_AI_CONFIG_KEY;
@@ -21,13 +22,19 @@ export const AI_RULESET_URL =
   "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list";
 export const OPENAI_RULESET_URL =
   "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/OpenAi.list";
+export const GITHUB_RULESET_URL =
+  "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Github.list";
 
+export const GITHUB_GROUP_NAME = "🐙 GitHub";
 export const YOUTUBE_RULE = `ruleset=📹 油管视频,${YOUTUBE_RULESET_URL}`;
 export const NETFLIX_RULE = `ruleset=🎥 奈飞视频,${NETFLIX_RULESET_URL}`;
 export const DISNEY_RULE = `ruleset=🎥 Disney Plus,${DISNEY_PLUS_RULESET_URL}`;
 export const AI_RULE = `ruleset=💬 Ai平台,${AI_RULESET_URL}`;
 export const OPENAI_RULE = `ruleset=💬 Ai平台,${OPENAI_RULESET_URL}`;
+export const GITHUB_RULE = `ruleset=${GITHUB_GROUP_NAME},${GITHUB_RULESET_URL}`;
 
+export const LEGACY_NODE_SELECT_GROUP_NAME = "🚀 节点选择";
+export const CATCH_ALL_GROUP_NAME = "🐟 漏网之鱼";
 export const NODE_SELECT_GROUP_NAME = "🟩 手动选择 3";
 export const MANUAL_GROUP_1 = "🟥 手动选择 1";
 export const MANUAL_GROUP_2 = "🟦 手动选择 2";
@@ -39,6 +46,7 @@ export const RULE_CATEGORY_GROUP_NAMES = [
   "🎥 奈飞视频",
   "🎥 Disney Plus",
   "💬 Ai平台",
+  GITHUB_GROUP_NAME,
   "🌍 国外媒体",
   "📲 电报信息",
   "Ⓜ️ 微软服务",
@@ -55,6 +63,7 @@ export const TARGET_GROUP_LINES = [
   `custom_proxy_group=🎥 奈飞视频\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
   `custom_proxy_group=🎥 Disney Plus\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
   `custom_proxy_group=💬 Ai平台\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
+  `custom_proxy_group=${GITHUB_GROUP_NAME}\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
   `custom_proxy_group=🌍 国外媒体\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
   `custom_proxy_group=📲 电报信息\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
   `custom_proxy_group=Ⓜ️ 微软服务\`select\`[]${DIRECT_GROUP_NAME}\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`.*`,
@@ -63,7 +72,7 @@ export const TARGET_GROUP_LINES = [
   `custom_proxy_group=${DIRECT_GROUP_NAME}\`select\`[]DIRECT\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}`,
   "custom_proxy_group=🛑 全球拦截`select`[]REJECT`[]DIRECT",
   "custom_proxy_group=🍃 应用净化`select`[]REJECT`[]DIRECT",
-  `custom_proxy_group=🐟 漏网之鱼\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
+  `custom_proxy_group=${CATCH_ALL_GROUP_NAME}\`select\`[]${MANUAL_GROUP_1}\`[]${MANUAL_GROUP_2}\`[]${NODE_SELECT_GROUP_NAME}\`[]${DIRECT_GROUP_NAME}\`.*`,
 ];
 
 const TARGET_GROUP_NAMES = TARGET_GROUP_LINES.map((line) => line.slice("custom_proxy_group=".length).split("`")[0]);
@@ -73,6 +82,7 @@ const MANAGED_RULESET_URLS = [
   DISNEY_PLUS_RULESET_URL,
   AI_RULESET_URL,
   OPENAI_RULESET_URL,
+  GITHUB_RULESET_URL,
 ];
 
 function isManagedRulesetLine(line: string): boolean {
@@ -82,6 +92,22 @@ function isManagedRulesetLine(line: string): boolean {
 
 function groupNameOf(line: string): string {
   return line.trimStart().slice("custom_proxy_group=".length).split("`")[0].trim();
+}
+
+function ruleTargetOf(line: string): string | null {
+  const match = line.match(/^\s*(?:ruleset|rules)=([^,]+),/);
+  return match ? match[1].trim() : null;
+}
+
+/**
+ * 把原指向「🚀 节点选择」的分流规则改投「🐟 漏网之鱼」。
+ * 仅处理 ruleset=/rules= 的规则行，避免误改分组定义与注释。
+ */
+function retargetLegacyNodeSelectRule(line: string): string {
+  const match = line.match(/^(\s*)(ruleset|rules)=([^,]+),(.*)$/);
+  if (!match) return line;
+  if (match[3].trim() !== LEGACY_NODE_SELECT_GROUP_NAME) return line;
+  return `${match[1]}${match[2]}=${CATCH_ALL_GROUP_NAME},${match[4]}`;
 }
 
 /**
@@ -97,18 +123,28 @@ export function buildMultiCountryMediaAIConfig(source: string): string {
   if (!/^\s*\[custom\]\s*$/m.test(normalized)) {
     throw new Error("上游配置缺少 [custom] 段，拒绝写入");
   }
-  if (!normalized.includes("custom_proxy_group=🚀 节点选择")) {
-    throw new Error("上游 MultiCountry 配置缺少「🚀 节点选择」分组，拒绝写入");
+  if (!normalized.includes(`custom_proxy_group=${LEGACY_NODE_SELECT_GROUP_NAME}`)) {
+    throw new Error(`上游 MultiCountry 配置缺少「${LEGACY_NODE_SELECT_GROUP_NAME}」分组，拒绝写入`);
   }
   if (!normalized.includes("/ProxyMedia.list")) {
     throw new Error("上游 MultiCountry 配置缺少 ProxyMedia.list 规则，拒绝写入");
   }
-  // 原「🚀 节点选择」统一改为「🟩 手动选择 3」（包括 ProxyLite.list 等规则的目标分组）
-  normalized = normalized.replaceAll("🚀 节点选择", NODE_SELECT_GROUP_NAME);
 
-  const lines = normalized.split("\n").filter((line) => !isManagedRulesetLine(line));
+  // 1) 规则：移除旧的托管规则集，原指向「🚀 节点选择」的分流规则改投「🐟 漏网之鱼」
+  let retargetedRuleCount = 0;
+  const lines = normalized
+    .split("\n")
+    .filter((line) => !isManagedRulesetLine(line))
+    .map((line) => {
+      const retargeted = retargetLegacyNodeSelectRule(line);
+      if (retargeted !== line) retargetedRuleCount++;
+      return retargeted;
+    });
+  if (retargetedRuleCount < 1) {
+    throw new Error(`上游 MultiCountry 配置中找不到指向「${LEGACY_NODE_SELECT_GROUP_NAME}」的分流规则，拒绝写入`);
+  }
 
-  // 1) 规则：五个分类规则放在 ProxyMedia 之前，优先于通用国外媒体/代理规则
+  // 2) 规则：分类规则放在 ProxyMedia 之前，优先于通用国外媒体/代理规则
   let ruleInsertAt = lines.findIndex(
     (line) => line.trimStart().startsWith("ruleset=") && line.includes("/ProxyMedia.list"),
   );
@@ -118,9 +154,9 @@ export function buildMultiCountryMediaAIConfig(source: string): string {
     );
   }
   if (ruleInsertAt < 0) throw new Error("上游 MultiCountry 配置中找不到 ruleset 插入点");
-  lines.splice(ruleInsertAt, 0, YOUTUBE_RULE, NETFLIX_RULE, DISNEY_RULE, AI_RULE, OPENAI_RULE);
+  lines.splice(ruleInsertAt, 0, YOUTUBE_RULE, NETFLIX_RULE, DISNEY_RULE, AI_RULE, OPENAI_RULE, GITHUB_RULE);
 
-  // 2) 分组：删除上游全部 custom_proxy_group 行（含国家分组与旧 自动选择/手动切换），替换为固定白名单
+  // 3) 分组：删除上游全部 custom_proxy_group 行（含国家分组与旧 自动选择/手动切换），替换为固定白名单
   const firstGroupIdx = lines.findIndex((line) => line.trimStart().startsWith("custom_proxy_group="));
   let groupInsertAt: number;
   if (firstGroupIdx >= 0) {
@@ -136,17 +172,28 @@ export function buildMultiCountryMediaAIConfig(source: string): string {
 
   const output = lines.join("\n").replace(/\n*$/, "\n");
 
-  // 3) 校验规则注入数量
+  // 4) 校验规则注入数量
   const countRules = (needle: string) => output.split("\n").filter((line) => line.trim() === needle).length;
-  for (const rule of [YOUTUBE_RULE, NETFLIX_RULE, DISNEY_RULE, AI_RULE, OPENAI_RULE]) {
+  for (const rule of [YOUTUBE_RULE, NETFLIX_RULE, DISNEY_RULE, AI_RULE, OPENAI_RULE, GITHUB_RULE]) {
     if (countRules(rule) !== 1) throw new Error(`规则注入数量异常：${rule}`);
   }
 
-  // 4) 校验分组集合：只允许白名单，不得包含任何国家分组、url-test 或旧名称
-  const actualGroups = output
+  // 5) 校验「🟩 手动选择 3」只是纯节点选择器：任何分流规则都不得以它为目标，原规则必须已改投「🐟 漏网之鱼」
+  for (const line of output.split("\n")) {
+    if (ruleTargetOf(line) === NODE_SELECT_GROUP_NAME) {
+      throw new Error(`仍有分流规则指向「${NODE_SELECT_GROUP_NAME}」：${line.trim()}`);
+    }
+  }
+  const outputGroups = output
     .split("\n")
-    .filter((line) => line.trimStart().startsWith("custom_proxy_group="))
-    .map(groupNameOf);
+    .filter((line) => line.trimStart().startsWith("custom_proxy_group="));
+  const nodeSelectGroupLine = outputGroups.find((line) => groupNameOf(line) === NODE_SELECT_GROUP_NAME);
+  if (!nodeSelectGroupLine || !/`select`\.\*$/.test(nodeSelectGroupLine.trim())) {
+    throw new Error(`「${NODE_SELECT_GROUP_NAME}」必须保持为纯节点选择器（select .*）`);
+  }
+
+  // 6) 校验分组集合：只允许白名单，不得包含任何国家分组、url-test 或旧名称
+  const actualGroups = outputGroups.map(groupNameOf);
   if (JSON.stringify(actualGroups) !== JSON.stringify(TARGET_GROUP_NAMES)) {
     throw new Error(`分组集合与预期不一致：${actualGroups.join(" | ")}`);
   }
@@ -157,8 +204,8 @@ export function buildMultiCountryMediaAIConfig(source: string): string {
     if (output.includes(banned)) throw new Error(`配置中仍包含已移除的旧分组/类型：${banned}`);
   }
 
-  // 5) 校验每个规则分类分组都包含 手动选择 1 / 手动选择 2 / 手动选择 3
-  const groupLines = output.split("\n").filter((line) => line.trimStart().startsWith("custom_proxy_group="));
+  // 7) 校验每个规则分类分组都包含 手动选择 1 / 手动选择 2 / 手动选择 3
+  const groupLines = outputGroups;
   for (const name of RULE_CATEGORY_GROUP_NAMES) {
     const line = groupLines.find((l) => groupNameOf(l) === name);
     if (!line) throw new Error(`缺少规则分类分组：${name}`);

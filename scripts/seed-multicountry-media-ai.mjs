@@ -45,7 +45,7 @@ const dir = {
 };
 const meta = {
   version: 1,
-  source: 'ACL4SSR_Online_MultiCountry + YouTube/Netflix/DisneyPlus/AI/OpenAi',
+  source: 'ACL4SSR_Online_MultiCountry + YouTube/Netflix/DisneyPlus/AI/OpenAi/GitHub',
   generated_at: new Date().toISOString(),
   bytes: Buffer.byteLength(content),
   sha256_note: 'worker also writes build metadata at runtime',

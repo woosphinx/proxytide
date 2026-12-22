@@ -44,7 +44,7 @@ export interface MediaAIBuildMeta {
   durationMs: number;
 }
 
-/** 拉取上游 MultiCountry INI → 去国家分组/改手动选择1&2/注入四个分类 → 写入 KV VFS；失败时不覆盖旧配置 */
+/** 拉取上游 MultiCountry INI → 去国家分组/改手动选择1&2&3/原节点选择规则改投漏网之鱼/注入媒体、AI、GitHub 分类 → 写入 KV VFS；失败时不覆盖旧配置 */
 export async function refreshMediaAIConfig(env: Env): Promise<MediaAIBuildMeta> {
   const started = Date.now();
   try {
