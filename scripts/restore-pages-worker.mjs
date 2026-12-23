@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const payloadDir = path.join(root, 'payloads');
 const payloadPath = path.join(payloadDir, 'pages-worker.js.gz.b64');
 const outPath = path.join(root, 'pages', '_worker.js');
-const expectedSha256 = '2fd03815733fd420c1e5c253e1ddb04888e43631c7516b2e75c3c1d801888c38';
+const expectedSha256 = '38e0c34184def3f7d1bf7ae8de249a335e94478ec24a30323157d60f16e13d73';
 
 const parts = readdirSync(payloadDir)
   .filter((name) => /^pages-worker\.js\.gz\.b64\.part\d+$/.test(name))
