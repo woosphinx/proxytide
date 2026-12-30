@@ -36,7 +36,7 @@ and how to access the site without revealing the secret values.
 
 **Manual setup:** The [deployment manual (Chinese)](DEPLOYMENT.md) contains the commands, permission requirements, resource bindings and verification steps. In short, deploy the internal conversion Worker, initialize its configuration storage, create the management site and its own settings storage, link the site to the converter, and connect your domain. Complete these steps before adding sources.
 
-The recommended configuration keeps the conversion service internal. A VPS is not required for the core setup. Only consider the [optional relay](RELAY.md) if you have sources that Cloudflare cannot retrieve directly.
+The recommended configuration keeps the conversion service internal. A VPS is not required for the core setup. Only consider the [optional relay](RELAY_AI_DEPLOY.md) if you have sources that Cloudflare cannot retrieve directly.
 
 ## 1. Open the dashboard
 
@@ -123,7 +123,7 @@ The default template is automatically rebuilt each week; saved custom groups rem
 | A source returns no nodes | Test that source in the dashboard and check its URL or subscription validity. |
 | Some locations are missing | Review default and provider-specific filters. Nodes are classified by name. |
 | The client rejects the subscription | Check the subscription token, output format and whether the app supports those proxy protocols. |
-| A provider works in the client but not in ProxyTide | A source may restrict Cloudflare requests. See the [optional relay guide (Chinese)](RELAY.md). |
+| A provider works in the client but not in ProxyTide | A source may restrict Cloudflare requests. See the [AI-assisted relay setup guide](RELAY_AI_DEPLOY.md). |
 | Login does not stay active | Check the management password and retry in a private browser window; see the deployment guide if needed. |
 | All sources fail or conversion returns an error | Open the dashboard's diagnostics page (diagnostic path: `/__diag`) and check the source and internal converter results. |
 

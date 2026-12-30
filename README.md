@@ -45,7 +45,7 @@ You will need a Cloudflare account, a domain connected to Cloudflare, Git and No
 - **Prefer to set it up yourself?** Follow the [technical deployment guide (Chinese)](docs/DEPLOYMENT.md).
 - **Already deployed?** Open the [user guide](docs/USAGE.md) and start adding subscriptions.
 
-If a provider cannot be reached directly from Cloudflare, an optional relay running on a device or VPS you control can help retrieve its subscription. See the [relay guide (Chinese)](docs/RELAY.md).
+If a provider cannot be reached directly from Cloudflare, an optional relay running on a device or VPS you control can help retrieve its subscription. See the [AI-assisted relay setup guide](docs/RELAY_AI_DEPLOY.md) or the [manual relay guide (Chinese)](docs/RELAY.md).
 
 ## Learn more
 

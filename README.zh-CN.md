@@ -45,7 +45,7 @@ ProxyTide 基于 Cloudflare Pages、Workers 和 KV 运行。一般个人使用�
 - **希望自己动手部署？** 阅读 [详细部署手册](docs/DEPLOYMENT.md)。
 - **已经部署完成？** 打开 [使用说明](docs/USAGE.zh-CN.md)，直接开始添加订阅。
 
-如果个别机场的订阅无法从 Cloudflare 直接获取，可以在自己控制的 VPS 或常开设备上选配订阅中转服务。详见 [订阅中转指南](docs/RELAY.md)。
+如果个别机场的订阅无法从 Cloudflare 直接获取，可以在自己控制的 VPS 或常开设备上选配订阅中转服务。可以直接使用 [AI 自动部署中转指南](docs/RELAY_AI_DEPLOY.zh-CN.md)，也可以参照 [手动中转指南](docs/RELAY.md)。
 
 ## 更多说明
 

@@ -122,4 +122,6 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 - 部署完成后可以按需轮换 `ADMIN_PASSWORD`、`TOKEN` 和 `SUBAPI_KEY`，更新后重新部署 Pages 使环境变量生效。
 ## 7. 可选：订阅抓取失败时的 VPS 中转
 
+希望让 AI 完成 VPS 安装、Tunnel 配置和现有站点的中转绑定？请直接阅读 [VPS 中转 AI 自动部署指南](RELAY_AI_DEPLOY.zh-CN.md)（[English](RELAY_AI_DEPLOY.md)）。
+
 如果部署后发现某个机场订阅在本地 Clash Verge / v2rayN 正常，但 Pages 抓取返回 `HTTP 403`、`451` 或超时，说明该机场拒绝了 Cloudflare 出口。可以按 [`RELAY.md`](RELAY.md) 在用户自己的 VPS（或家里常设设备）部署 `vps-relay`，通过 Cloudflare Tunnel 暴露成独立子域名，再给 Pages 项目配置 `RELAY_URL` 和 `RELAY_SECRET` 并重新部署。不要使用公共反代、公共订阅转换站或在线抓取服务，也不要把真实订阅链接、密钥写入仓库或回复。
