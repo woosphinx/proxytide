@@ -11,7 +11,7 @@
 1. Cloudflare 账号（Free 计划即可）：需要 Pages、Workers、KV；个人少量使用不会超出免费限额。
 2. 自己的域名已接入 Cloudflare（NS 已指向 Cloudflare 且状态为 Active），用于绑定 Pages 自定义域名。
 3. Node.js 22.18+（含 npm；还原 Worker 可用 Node 20+，但构建自定义配置需要 Node 22.18+）。
-4. GitHub 仓库访问权限（私有仓库需授权或先本地克隆）。
+4. GitHub 仓库访问：仓库已公开，可直接克隆 `https://github.com/woosphinx/proxytide`。
 5. Cloudflare 登录方式二选一：
 
 ```powershell
@@ -187,7 +187,7 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
 
 如果绑定或环境变量刚更新过，重新执行一次部署使其生效。
 
-> **部署来源注意**：不要把 Pages 项目的 Git 自动部署指向公开上游仓库（例如 `woosphinx/CF-Workers-SUB`），其根目录 `_worker.js` 是旧版，推送或自动构建会覆盖生产上的样式 C 管理页与 VPS 中转代码。请只用本私有仓库 `payloads/`（经 `scripts/restore-pages-worker.mjs` 还原并校验 SHA-256）或本地 `pages/` 目录通过 `wrangler pages deploy` 部署；如 Pages 项目仍残留指向公开仓库的 Git 关联，应在项目 Settings → Builds & deployments 关闭自动部署，必要时解绑 Git 仓库。
+> **部署来源注意**：不要把 Pages 项目的 Git 自动部署指向公开上游仓库（例如 `woosphinx/CF-Workers-SUB`），其根目录 `_worker.js` 是旧版，推送或自动构建会覆盖生产上的样式 C 管理页与 VPS 中转代码。请只使用本项目仓库的 `payloads/`（经 `scripts/restore-pages-worker.mjs` 还原并校验 SHA-256）或本地 `pages/` 目录通过 `wrangler pages deploy` 部署；如 Pages 项目仍残留指向公开仓库的 Git 关联，应在项目 Settings → Builds & deployments 关闭自动部署，必要时解绑 Git 仓库。
 
 在 Pages 项目 → Custom domains 添加你的域名（如 `sub.example.com`），按提示完成 DNS 记录。域名已接入 Cloudflare 同账号时通常会自动创建记录；否则在 DNS 中添加 Pages 提示的 CNAME，等待 HTTPS 证书签发。
 
