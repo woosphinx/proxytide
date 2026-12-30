@@ -1,0 +1,15 @@
+{
+  "name": "proxytide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ProxyTide — self-hosted Cloudflare subscription aggregation and conversion stack",
+  "scripts": {
+    "pack:worker": "node scripts/pack-pages-worker.mjs",
+    "restore:worker": "node scripts/restore-pages-worker.mjs",
+    "test:worker": "node --test tests/worker.test.mjs",
+    "test:relay": "python3 -m unittest discover -s vps-relay -p 'test_*.py'",
+    "test:subapi": "npm --prefix personal-subapi test",
+    "test": "npm run test:worker && npm run test:relay"
+  }
+}

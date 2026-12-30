@@ -134,7 +134,8 @@ For technical troubleshooting, see the [deployment manual (Chinese)](DEPLOYMENT.
 - Do not share your subscription address publicly. Anyone who obtains a valid URL may be able to retrieve node information.
 - Keep management passwords and API tokens out of screenshots, GitHub and public chat messages.
 - If your subscription URL is exposed, rotate the subscription token (`TOKEN`), redeploy the site as needed, and update your clients.
-- Use different subscription tokens and isolated settings storage for separate sites unless you intentionally want to share settings.
+- The management login and logout pages never contain your subscription token. Subscription access requires a non-empty, non-predictable `TOKEN`; upgrading does not require changing existing subscription URLs.
+- Use different subscription tokens and isolated settings storage for separate sites unless you intentionally want to share settings. See the [security and upgrade guide](SECURITY_UPGRADE.md) for details.
 
 ## Advanced reference
 

@@ -49,7 +49,9 @@ node .\scripts\restore-pages-worker.mjs
 node --check .\pages\_worker.js
 ```
 
-第一条命令会把 `payloads/` 下按顺序排列的 `pages-worker.js.gz.b64.partNN` 分片拼接、校验 SHA-256 并还原 `pages/_worker.js`（若没有分片则回退读取旧的 `payloads/pages-worker.js.gz.b64`）。以后修改 `pages/_worker.js` 后重新部署即可；若同步回仓库，需要重新生成对应的分片文件并更新 `scripts/restore-pages-worker.mjs` 中的期望 SHA-256。
+第一条命令会把 `payloads/` 下按顺序排列的 `pages-worker.js.gz.b64.partNN` 分片拼接，按 `payloads/pages-worker.js.sha256.json` 校验 SHA-256 和字节数后还原 `pages/_worker.js`。以后修改 `pages/_worker.js` 后重新部署即可；若同步回仓库，执行 `node .\scripts\pack-pages-worker.mjs` 重新生成分片并更新 SHA-256 清单。仓库中的 `pages/_worker.js` 是唯一明文源码，分片可由脚本追溯重建；部署前也可运行 `node --test tests/worker.test.mjs` 做回归检查。
+
+> 升级安全修复版本前，请阅读 [安全修复、升级指南与兼容性说明](SECURITY_UPGRADE.zh-CN.md)。现有订阅地址、KV 数据及 Cloudflare Tunnel 配置无需修改。
 
 ---
 
@@ -187,7 +189,7 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
 
 如果绑定或环境变量刚更新过，重新执行一次部署使其生效。
 
-> **部署来源注意**：不要把 Pages 项目的 Git 自动部署指向公开上游仓库（例如 `woosphinx/CF-Workers-SUB`），其根目录 `_worker.js` 是旧版，推送或自动构建会覆盖生产上的样式 C 管理页与 VPS 中转代码。请只使用本项目仓库的 `payloads/`（经 `scripts/restore-pages-worker.mjs` 还原并校验 SHA-256）或本地 `pages/` 目录通过 `wrangler pages deploy` 部署；如 Pages 项目仍残留指向公开仓库的 Git 关联，应在项目 Settings → Builds & deployments 关闭自动部署，必要时解绑 Git 仓库。
+> **部署来源注意**：不要把 Pages 项目的 Git 自动部署指向公开上游仓库（例如 `woosphinx/proxytide`），其根目录 `_worker.js` 是旧版，推送或自动构建会覆盖生产上的样式 C 管理页与 VPS 中转代码。请只使用本项目仓库的 `payloads/`（经 `scripts/restore-pages-worker.mjs` 还原并校验 SHA-256）或本地 `pages/` 目录通过 `wrangler pages deploy` 部署；如 Pages 项目仍残留指向公开仓库的 Git 关联，应在项目 Settings → Builds & deployments 关闭自动部署，必要时解绑 Git 仓库。
 
 在 Pages 项目 → Custom domains 添加你的域名（如 `sub.example.com`），按提示完成 DNS 记录。域名已接入 Cloudflare 同账号时通常会自动创建记录；否则在 DNS 中添加 Pages 提示的 CNAME，等待 HTTPS 证书签发。
 
@@ -245,7 +247,9 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
 ### 更新 Pages Worker
 
 ```powershell
+node .\scripts\restore-pages-worker.mjs
 node --check .\pages\_worker.js
+node --test .\tests\worker.test.mjs
 npx --yes wrangler pages deploy pages --project-name <项目名> --branch main --commit-dirty=true
 ```
 
@@ -253,11 +257,20 @@ npx --yes wrangler pages deploy pages --project-name <项目名> --branch main -
 
 ```powershell
 cd .\personal-subapi
-npm install
+npm ci
+npm test
 npx --yes wrangler deploy --config wrangler.jsonc
 ```
 
 KV ID 和环境变量未变化时不需要重新创建 KV 或重新 seed。
+
+### 更新可选中转 Relay
+
+```powershell
+python3 -m unittest discover -s vps-relay -p 'test_*.py'
+```
+
+替换 VPS 上的 `relay.py` 后重启服务即可；现有 Cloudflare Tunnel、`/health`、`/fetch` 和 `relay.env` 配置保持兼容，无需开放公网端口。新 Relay 同时接受旧版 v1 签名与新版 v2 nonce 签名。
 
 ### 更新 VFS 规则配置
 

@@ -65,7 +65,7 @@ ProxyTide stores source links and management preferences in your site's Cloudfla
 
 Use the dashboard to test individual subscription sources. The results show whether a source was reached, its recognized format, the number of nodes found, and errors when available.
 
-Some providers reject requests originating from Cloudflare. If you experience this problem, you can optionally deploy a small relay on a server or always-on device you control. ProxyTide tries the ordinary retrieval path first and uses the relay for failed requests when configured. The relay retrieves subscription content; it does not carry your ordinary proxy traffic. See the [AI-assisted relay setup guide](RELAY_AI_DEPLOY.md) to get started.
+Some providers reject requests originating from Cloudflare. If you experience this problem, you can optionally deploy a small relay on a server or always-on device you control. ProxyTide remembers each source's last successful retrieval mode: sources that normally work directly stay direct, sources that recently only worked through the relay prefer the relay and periodically re-probe direct access, while failed requests fall back to the relay when configured. Retrieval also uses bounded concurrency, request time budgets, streaming size limits, in-flight de-duplication and explicit HTTP error classification. The relay retrieves subscription content; it does not carry your ordinary proxy traffic. See the [AI-assisted relay setup guide](RELAY_AI_DEPLOY.md) to get started.
 
 ## More than one subscription, if needed
 

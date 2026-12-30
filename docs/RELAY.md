@@ -124,11 +124,11 @@ curl -sS https://relay.example.com/health
 ## 4. 安全设计
 
 - 中转默认只绑定 `127.0.0.1`，通过 Cloudflare Tunnel 暴露，不开放 VPS 公网端口；
-- `/fetch` 必须携带 `X-Relay-Ts` 与 HMAC-SHA256 签名（使用 `RELAY_SECRET`），时间戳超过 5 分钟拒绝；
-- 只允许 GET 公网 `http/https` 地址，拒绝内网、回环、链路本地、保留地址以及重定向到这些地址；
-- 限制请求体 8 KB、超时 15 秒、响应 2 MB、最多 3 次重定向；
+- `/fetch` 必须携带 `X-Relay-Ts` 与 HMAC-SHA256 签名（使用 `RELAY_SECRET`），时间戳超过 5 分钟拒绝；新版 Worker 同时发送 `X-Relay-Nonce` 和 `X-Relay-Sig-V2`，Relay 对 v2 签名执行 nonce 防重放缓存，同时兼容旧版 v1 签名；
+- 只允许 GET 公网 `http/https` 地址，拒绝内网、回环、链路本地、保留地址以及重定向到这些地址；目标域名解析一次后直接连接已校验 IP，避免 DNS 重绑定；每次重定向都重新解析和校验；
+- 限制请求体 8 KB、连接超时 5 秒、总超时 15 秒、响应 2 MB、最多 3 次重定向、全局并发 8（可通过环境变量调整）；
 - 只转发 `User-Agent`、`Accept`、`Accept-Language`、`Cache-Control`、`Pragma`；不转发 Cookie、Authorization、Referer；
-- 日志只记录方法和路径（`POST /fetch`），不记录订阅 URL、查询参数、请求头和响应正文；不落盘、不缓存。
+- 日志只记录方法和路径（`POST /fetch`），不记录订阅 URL、查询参数、请求头和响应正文；异常信息会脱敏，不返回目标 URL 或堆栈。
 
 ## 5. 其他可选方式
 

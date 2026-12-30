@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Pages Worker payload and syntax
+        run: |
+          node scripts/restore-pages-worker.mjs
+          node --check pages/_worker.js
+
+      - name: Run Pages Worker tests
+        run: node --test tests/worker.test.mjs
+
+      - name: Run VPS Relay tests
+        run: python3 -m unittest discover -s vps-relay -p 'test_*.py' -v
+
+      - name: Install Personal SubAPI dependencies
+        run: npm ci --prefix personal-subapi
+
+      - name: Run Personal SubAPI typecheck and YAML tests
+        run: npm --prefix personal-subapi test
