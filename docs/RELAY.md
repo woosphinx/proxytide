@@ -1,5 +1,7 @@
 # 订阅源抓取失败时的 VPS 中转（可选）
 
+不想手动操作？使用 [VPS 中转 AI 自动部署指南](RELAY_AI_DEPLOY.zh-CN.md)（[English](RELAY_AI_DEPLOY.md)）。
+
 ## 1. 什么时候需要
 
 Pages Worker 默认直接从 Cloudflare 出口抓取机场订阅。有些机场会拦截 Cloudflare 的出口 IP / ASN，或要求白名单 User-Agent，导致同一个订阅链接：

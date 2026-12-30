@@ -65,7 +65,7 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 
 我的域名是 `<YOUR_DOMAIN>`，已经接入 Cloudflare（NS 已生效）。请把 Pages 订阅站点绑定到 `<YOUR_PAGES_DOMAIN>`（例如 `sub.<YOUR_DOMAIN>`）。
 
-请根据 GitHub 项目 `https://github.com/woosphinx/proxytide` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
+请根据 GitHub 项目 `https://github.com/woosphinx/proxytide` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.zh-CN.md`，帮我完整部署一套专属于我自己的：
 - 多节点、多订阅汇聚的 Cloudflare Pages 订阅站点（独立 KV、管理密码保护、自定义域名）；
 - 自托管 Personal SubAPI 订阅转换工具（通过 Service Binding 内部调用，不暴露公网）；
 - 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus、AI 平台和 GitHub 五个独立分类，使用三个带不同彩色图标的手动选择组（其中 `🟩 手动选择 3` 仅作纯节点选择器，原节点选择规则改投漏网之鱼），并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
@@ -121,5 +121,7 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 - 仓库里不提交任何真实 Token、密码、订阅地址或节点凭据。
 - 部署完成后可以按需轮换 `ADMIN_PASSWORD`、`TOKEN` 和 `SUBAPI_KEY`，更新后重新部署 Pages 使环境变量生效。
 ## 7. 可选：订阅抓取失败时的 VPS 中转
+
+希望让 AI 完成 VPS 安装、Tunnel 配置和现有站点的中转绑定？请直接阅读 [VPS 中转 AI 自动部署指南](RELAY_AI_DEPLOY.zh-CN.md)（[English](RELAY_AI_DEPLOY.md)）。
 
 如果部署后发现某个机场订阅在本地 Clash Verge / v2rayN 正常，但 Pages 抓取返回 `HTTP 403`、`451` 或超时，说明该机场拒绝了 Cloudflare 出口。可以按 [`RELAY.md`](RELAY.md) 在用户自己的 VPS（或家里常设设备）部署 `vps-relay`，通过 Cloudflare Tunnel 暴露成独立子域名，再给 Pages 项目配置 `RELAY_URL` 和 `RELAY_SECRET` 并重新部署。不要使用公共反代、公共订阅转换站或在线抓取服务，也不要把真实订阅链接、密钥写入仓库或回复。
