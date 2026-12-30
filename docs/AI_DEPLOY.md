@@ -1,6 +1,6 @@
 # 让 AI 自动部署指南
 
-这份文档给“让 AI 读取本地 Cloudflare API Token，然后自动完成部署”的场景使用。即使仓库是私有的，只要执行部署的 AI 能读取仓库内容（已获得 GitHub 授权，或你已在本地克隆），就可以按本文完成。
+这份文档给“让 AI 读取本地 Cloudflare API Token，然后自动完成部署”的场景使用。本仓库已公开，执行部署的 AI 可以直接读取 `https://github.com/woosphinx/proxytide`；如果运行环境无法访问 GitHub，也可以先在本地克隆仓库并把路径告诉 AI。
 
 ## 1. 部署前准备
 
@@ -14,13 +14,13 @@
    - 安装 Git；
    - AI 能执行终端命令、访问网络，并能读取你指定的本地 Token 文件。
 4. **Cloudflare API Token**：按下一节创建，并保存成只包含 Token 的本地文本文件。
-5. **仓库访问权限**：本仓库为私有仓库，AI 需要能读取 `https://github.com/woosphinx/cfsubconvert`；如果 AI 无法访问私有 GitHub，请先在本机执行 `git clone`，并把本地仓库路径告诉 AI。
+5. **仓库访问权限**：本仓库为公开仓库 `https://github.com/woosphinx/proxytide`，AI 可以直接访问；如果执行环境无法访问 GitHub，请先在本机执行 `git clone`，并把本地仓库路径告诉 AI。
 
 ## 2. 创建合格的 Cloudflare API Token
 
 1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/)。
 2. 点击右上角头像 → **My Profile** → **API Tokens** → **Create Token** → **Create Custom Token**。
-3. Token 名称填 `cfsubconvert-ai-deploy`。
+3. Token 名称填 `proxytide-ai-deploy`。
 4. 在 **Permissions** 中添加：
 
 | 范围 | 权限 | 说明 |
@@ -65,7 +65,7 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 
 我的域名是 `<YOUR_DOMAIN>`，已经接入 Cloudflare（NS 已生效）。请把 Pages 订阅站点绑定到 `<YOUR_PAGES_DOMAIN>`（例如 `sub.<YOUR_DOMAIN>`）。
 
-请根据 GitHub 项目 `https://github.com/woosphinx/cfsubconvert` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
+请根据 GitHub 项目 `https://github.com/woosphinx/proxytide` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
 - 多节点、多订阅汇聚的 Cloudflare Pages 订阅站点（独立 KV、管理密码保护、自定义域名）；
 - 自托管 Personal SubAPI 订阅转换工具（通过 Service Binding 内部调用，不暴露公网）；
 - 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus、AI 平台和 GitHub 五个独立分类，使用三个带不同彩色图标的手动选择组（其中 `🟩 手动选择 3` 仅作纯节点选择器，原节点选择规则改投漏网之鱼），并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
@@ -83,7 +83,7 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 以下内容来自仓库内脚本和 Worker 的实际行为，AI 可以据此自查：
 
 1. **代码与脚本**
-   - 使用 `private` 仓库 `https://github.com/woosphinx/cfsubconvert`（分支 `main`）。
+   - 使用公开仓库 `https://github.com/woosphinx/proxytide`（分支 `main`）。
    - 首次先运行 `node .\scripts\restore-pages-worker.mjs` 校验并还原 `pages/_worker.js`。
    - `personal-subapi/wrangler.jsonc` 中的 KV ID 默认是占位符 `REPLACE_WITH_SUBAPI_KV_ID`，必须替换为新建 KV 的真实 ID。
 2. **Cloudflare 资源**
