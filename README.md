@@ -1,4 +1,8 @@
-# Cloudflare 自托管订阅汇聚与转换栈
+# ProxyTide 潮汐订阅
+
+> 自托管的 Cloudflare 订阅汇聚、转换与策略组配置栈。
+>
+> GitHub 仓库：<https://github.com/woosphinx/proxytide>
 
 一套部署在自己 Cloudflare 账户下的订阅汇聚与转换方案，全部组件都运行在自己的 Cloudflare 资源中，不依赖第三方 SubAPI：
 
@@ -21,6 +25,7 @@
 - **按机场独立地区筛选**：按订阅域名中间段自动识别机场（例如 `sub.example.com` 识别为 `example.com`，默认别名 `example`），支持修改别名、单独勾选该机场保留的地区并一起保存到 `SOURCE_REGIONS.txt`；同一机场的多个订阅链接会合并到同一张机场卡片。
 - **节点名自动追加机场别名**：机场订阅源节点输出为 `原节点名 - 别名`，别名优先用 `SOURCE_REGIONS.txt` 中保存的别名，未保存则用自动识别的域名中间段别名；不同机场有同名节点也能在客户端区分。零散自建单节点不追加后缀；地区筛选按原始节点名判断，不会因为别名里带国家词而误分组。
 - **PassWall 专用模式**：站点设置 `PASSWALL_MODE=true` 后，忽略 Clash/Mihomo User-Agent 与 `?clash`、`?sb` 等参数，强制输出 PassWall 可用的通用 Base64 节点订阅。
+- **自定义策略组**：管理页可新增自定义策略组，自定义名称与图标，策略内容支持 `DOMAIN-KEYWORD` 与 `DOMAIN-SUFFIX`，每行一条；支持插入生成的 Full 配置并上下拖动调整顺序。自定义策略组保存在站点 KV 的独立键中，每周自动重建策略组时不会被覆盖。
 - **每周自动重建 YAML/INI 配置**：Cloudflare Cron `0 20 * * SUN`（UTC，北京时间每周一 04:00）自动拉取 `ACL4SSR_Online_MultiCountry.ini`，删除全部国家分组，保留油管 / Netflix / Disney Plus / AI 平台 / GitHub 五个独立分类，重建 17 个固定分组；`🟩 手动选择 3` 仅作纯节点选择器，原指向 `🚀 节点选择` 的分流规则改投 `🐟 漏网之鱼`；上游失败时保留上一次成功版本，不需要本地电脑开机。
 - **独立 KV 更容易隔离**：每个 Pages 站点建议使用独立 KV，管理数据互不影响；多站点可共用同一个 `personal-subapi` 转换后端。
 - **自建节点规则**：名称以 `Web 1`、`Web 2` 开头的自建节点自动归为美国，方便地区筛选。
@@ -30,7 +35,7 @@
 1. **Cloudflare 账号**：Free 计划即可完成 Pages、Workers、KV、Cron 与 Service Binding 部署；个人/家庭少量使用不会超出免费限额。需要能使用 Workers、Pages、KV。
 2. **自己的域名**：域名已接入 Cloudflare，NS 已指向 Cloudflare 并生效；准备把 Pages 站点绑定到根域名或子域名。
 3. **Node.js 22.18+（含 npm）**：还原 Worker 可用 Node 20+，但构建 `ACL4SSR_Online_MultiCountry_Media_AI.ini` 的脚本需要 Node 22.18+（`--experimental-strip-types`）。
-4. **GitHub 仓库访问权限**：仓库为私有，AI 执行部署前需要能读取该仓库（已授权 GitHub 访问，或本地已克隆）。
+4. **GitHub 仓库访问**：仓库已公开，可直接读取 `https://github.com/woosphinx/proxytide`，或让 AI 读取该仓库 / 本地克隆副本。
 5. **Cloudflare API Token**：按下一节创建并保存在本地文件中；手动部署也可以改用 `npx wrangler login`。
 
 ## 用 AI 自动部署（推荐）
@@ -38,7 +43,7 @@
 ### 1. 创建合格的 Cloudflare API Token
 
 1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 右上角头像 → **My Profile** → **API Tokens** → **Create Token** → **Create Custom Token**。
-2. 名称填写例如 `cfsubconvert-ai-deploy`。
+2. 名称填写例如 `proxytide-ai-deploy`。
 3. 添加以下权限：
 
 | 范围 | 权限 | 用途 |
@@ -74,7 +79,7 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 
 我的域名是 `<YOUR_DOMAIN>`，已经接入 Cloudflare（NS 已生效）。请把 Pages 订阅站点绑定到 `<YOUR_PAGES_DOMAIN>`（例如 `sub.<YOUR_DOMAIN>`）。
 
-请根据 GitHub 项目 `https://github.com/woosphinx/cfsubconvert` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
+请根据 GitHub 项目 `https://github.com/woosphinx/proxytide` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
 - 多节点、多订阅汇聚的 Cloudflare Pages 订阅站点（独立 KV、管理密码保护、自定义域名）；
 - 自托管 Personal SubAPI 订阅转换工具（通过 Service Binding 内部调用，不暴露公网）；
 - 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus、AI 平台和 GitHub 五个独立分类，使用三个带不同彩色图标的手动选择组（其中 `🟩 手动选择 3` 仅作纯节点选择器，原节点选择规则改投漏网之鱼），并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
@@ -157,7 +162,7 @@ icacls "C:\Personal\Cloudflare API Token\cloudflare-api-token.txt" /inheritance:
 
 ## 部署来源与安全注意
 
-- **不要绑定公开上游仓库自动部署**：Pages 项目若关联 `woosphinx/CF-Workers-SUB` 等公开仓库，其根目录 `_worker.js` 仍是旧版，Git 推送/自动构建会覆盖生产上的样式 C 管理页与 VPS 中转逻辑。只从本私有仓库的 `payloads/`（`scripts/restore-pages-worker.mjs` 会校验 SHA-256）或本地 `pages/` 目录部署；并关闭公开仓库的自动部署。
+- **不要绑定公开上游仓库自动部署**：Pages 项目若关联 `woosphinx/CF-Workers-SUB` 等公开仓库，其根目录 `_worker.js` 仍是旧版，Git 推送/自动构建会覆盖生产上的样式 C 管理页与 VPS 中转逻辑。只从本项目仓库的 `payloads/`（`scripts/restore-pages-worker.mjs` 会校验 SHA-256）或本地 `pages/` 目录部署；并关闭公开仓库的自动部署。
 - **订阅令牌独立**：每个站点应使用各自独立的随机 `TOKEN`；多个站点共用短明文令牌会让一处泄露影响全部站点。修改 `TOKEN` 会使旧订阅链接失效，需同步更新客户端。
 - **Worker 请求隔离与格式优先级**：订阅主数据、链接列表与中转配置都是请求级局部变量，并发请求不会互相串数据；显式 `&clash`、`&b64`、`&sb`、`&surge`、`&quanx`、`&loon` 优先于 User-Agent 判断，`PASSWALL_MODE=true` 仍在最后强制 Base64。
 - **诊断完整性**：`/__diag` 会实际调用一次内部 SubAPI 转换并返回 `subapi:{ok,status,error}`；同时携带 `RELAY_URL`/`RELAY_SECRET` 走与真实订阅相同的直连→VPS 中转流程。订阅源全部失败时保留来源错误原因，不被地区筛选提示掩盖。
