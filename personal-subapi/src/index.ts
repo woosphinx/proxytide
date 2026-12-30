@@ -22,9 +22,11 @@ import {
   runConversion,
   writeVfsFile,
   readVfsFile,
+  deleteVfsFile,
   detectTargetFromUA,
 } from "./converter";
 import { refreshMediaAIConfig } from "./multiCountryMediaAI";
+import { validateClashYamlOutput } from "./yamlOutput";
 
 const SUB_REQ_KEYS = new Set([...FORWARDED_PARAMS, "url", "data", "singbox", "request_headers", "token"]);
 const VFS_WRITE_PATH_RE = /^(config|rules|base|snippets|custom)\/[A-Za-z0-9._\-\/]+$/;
@@ -202,6 +204,11 @@ async function handleSub(request: Request, url: URL, env: Env, access: AccessInf
     });
     const meta = queryMeta(query);
     const result = await runConversion(query, settings.requestTimeoutMs);
+    let yamlMeta: { proxies: number; proxyGroups: number; hasProviders: boolean } | null = null;
+    const targetLower = String(query.target || "").toLowerCase();
+    if (targetLower === "clash" || targetLower === "mihomo" || targetLower === "meta") {
+      yamlMeta = validateClashYamlOutput(result.content);
+    }
     const filename = typeof query.filename === "string" ? query.filename : undefined;
     const response = buildConversionResponse(result, filename);
     // 仅记录元数据，不记录订阅 URL、节点内容、令牌
@@ -218,6 +225,7 @@ async function handleSub(request: Request, url: URL, env: Env, access: AccessInf
         dataItems: meta.dataItems,
         contentBytes: meta.contentBytes,
         config: meta.config || null,
+        yaml: yamlMeta,
       }),
     );
     return response;
@@ -252,8 +260,16 @@ async function handleInternalVfs(request: Request, url: URL, env: Env): Promise<
       headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
     });
   }
+  if (request.method === "DELETE") {
+    const rawPath = (url.searchParams.get("path") || "").trim().replace(/^\/+/, "");
+    if (!VFS_WRITE_PATH_RE.test(rawPath) || rawPath.includes("..") || rawPath.length > 200) {
+      throw new ApiError(400, "INVALID_VFS_PATH", "路径必须位于 config/ rules/ base/ snippets/ custom/ 下且不含 ..");
+    }
+    await deleteVfsFile("/" + rawPath);
+    return jsonResponse({ ok: true, deleted: "/" + rawPath });
+  }
   if (request.method !== "PUT" && request.method !== "POST") {
-    return jsonResponse({ error: "只支持 GET / PUT / POST", code: "METHOD_NOT_ALLOWED" }, 405, { allow: "GET, PUT, POST" });
+    return jsonResponse({ error: "只支持 GET / PUT / POST / DELETE", code: "METHOD_NOT_ALLOWED" }, 405, { allow: "GET, PUT, POST, DELETE" });
   }
   const settings = await loadRuntimeSettings(env);
   const text = await readBodyWithLimit(request, Math.min(settings.maxBodyBytes, VFS_MAX_BYTES + 64 * 1024));

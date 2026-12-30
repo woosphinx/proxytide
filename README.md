@@ -51,11 +51,12 @@ If a provider cannot be reached directly from Cloudflare, an optional relay runn
 
 - [Feature guide](docs/FEATURES.md) — how aggregation, filtering, privacy and routing work.
 - [User guide](docs/USAGE.md) — login, add sources, import subscriptions and troubleshoot.
+- [Security fixes, upgrade guide and compatibility notes](docs/SECURITY_UPGRADE.md) — what changed in the hardening release and how to upgrade safely.
 - [Simplified Chinese documentation](README.zh-CN.md) — 中文介绍与使用说明.
 
 ## Security and credits
 
-Keep your management password, subscription URL and deployment credentials private. A subscription URL can grant access to your proxy node information. Never publish real credentials in GitHub issues or commits.
+Keep your management password, subscription URL and deployment credentials private. A subscription URL can grant access to your proxy node information. Never publish real credentials in GitHub issues or commits. The management login/logout flow never includes the subscription token; subscription access requires a non-empty, non-predictable `TOKEN` configured in the Pages environment. Existing subscription URLs remain compatible and do not need to change when upgrading. See the [security and upgrade guide](docs/SECURITY_UPGRADE.md) for the credential rotation reminder and rollback notes.
 
 ProxyTide builds on ideas and components from [CF-Workers-SUB](https://github.com/cmliu/CF-Workers-SUB), [ACL4SSR](https://github.com/ACL4SSR/ACL4SSR), `@jat/subconverter-wasm` and [subconverter](https://github.com/tindy2013/subconverter). Thank you to the developers behind these projects.
 

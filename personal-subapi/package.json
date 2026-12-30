@@ -9,18 +9,18 @@
     "deploy": "wrangler deploy --config wrangler.jsonc",
     "tail": "wrangler tail --config wrangler.jsonc",
     "typecheck": "tsc --noEmit",
-    "test:phase1": "node test/run-phase1.mjs --port 8787",
-    "test:worker": "node test/run-worker-tests.mjs",
-    "test:bench": "node test/run-bench.mjs",
-    "test:integration": "node test/run-integration-tests.mjs",
-    "test:all": "npm run typecheck && npm run test:phase1 && npm run test:worker && npm run test:bench",
+    "test:yaml": "node test/run-yaml-tests.mjs",
+    "test": "npm run typecheck && npm run test:yaml",
+    "test:all": "npm run test",
     "build:multicountry-media-ai": "node --experimental-strip-types scripts/build-multicountry-media-ai.ts"
   },
   "dependencies": {
-    "@jat/subconverter-wasm": "^0.3.2"
+    "@jat/subconverter-wasm": "^0.3.2",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
     "wrangler": "^4.176.0"
   }

@@ -51,11 +51,12 @@ ProxyTide 基于 Cloudflare Pages、Workers 和 KV 运行。一般个人使用�
 
 - [功能特色](docs/FEATURES.zh-CN.md) — 了解订阅汇聚、地区筛选、隐私设计和分流策略。
 - [使用说明](docs/USAGE.zh-CN.md) — 登录、添加来源、导入订阅及常见问题。
+- [安全修复、升级指南与兼容性说明](docs/SECURITY_UPGRADE.zh-CN.md) — 本次安全加固的变化及安全升级步骤。
 - [English documentation](README.md) — 英文介绍及使用指南。
 
 ## 安全与致谢
 
-请妥善保管管理密码、专属订阅地址及部署凭据。获得你的订阅地址可能意味着能够获取你的代理节点信息，请勿在 GitHub Issue 或代码提交中公开真实凭据。
+请妥善保管管理密码、专属订阅地址及部署凭据。获得你的订阅地址可能意味着能够获取你的代理节点信息，请勿在 GitHub Issue 或代码提交中公开真实凭据。管理登录与退出流程不会包含订阅 Token；订阅访问要求 Pages 环境变量中配置非空且不可预测的 `TOKEN`。升级后现有订阅地址保持兼容，无需修改。凭据轮换提醒与回滚说明见 [安全修复与升级指南](docs/SECURITY_UPGRADE.zh-CN.md)。
 
 ProxyTide 借鉴并使用了 [CF-Workers-SUB](https://github.com/cmliu/CF-Workers-SUB)、[ACL4SSR](https://github.com/ACL4SSR/ACL4SSR)、`@jat/subconverter-wasm` 和 [subconverter](https://github.com/tindy2013/subconverter) 等项目的思路与组件。感谢这些项目的开发者。
 
