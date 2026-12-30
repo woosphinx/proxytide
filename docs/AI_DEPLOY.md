@@ -65,7 +65,7 @@ chmod 600 ~/.config/cloudflare/api-token.txt
 
 我的域名是 `<YOUR_DOMAIN>`，已经接入 Cloudflare（NS 已生效）。请把 Pages 订阅站点绑定到 `<YOUR_PAGES_DOMAIN>`（例如 `sub.<YOUR_DOMAIN>`）。
 
-请根据 GitHub 项目 `https://github.com/woosphinx/proxytide` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.md`，帮我完整部署一套专属于我自己的：
+请根据 GitHub 项目 `https://github.com/woosphinx/proxytide` 中的 README、`docs/DEPLOYMENT.md` 和 `docs/USAGE.zh-CN.md`，帮我完整部署一套专属于我自己的：
 - 多节点、多订阅汇聚的 Cloudflare Pages 订阅站点（独立 KV、管理密码保护、自定义域名）；
 - 自托管 Personal SubAPI 订阅转换工具（通过 Service Binding 内部调用，不暴露公网）；
 - 每周自动构建的 YAML/INI 配置：以 ACL4SSR_Online_MultiCountry 为基础，删除国家/地区分组，保留油管、Netflix、Disney Plus、AI 平台和 GitHub 五个独立分类，使用三个带不同彩色图标的手动选择组（其中 `🟩 手动选择 3` 仅作纯节点选择器，原节点选择规则改投漏网之鱼），并让每个规则分类都包含这三个手动选择组；保留按默认地区和按机场独立地区筛选、机场节点名自动追加机场别名后缀等功能。
